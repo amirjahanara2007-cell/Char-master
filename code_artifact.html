@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>چارت مستر | انجمن علمی بازارهای مالی و سرمایه‌گذاری</title>
+    
+    <!-- فونت فارسی وزیرمتن و فونت اعداد -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Vazirmatn:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#060913',
+                            card: '#0d1324',
+                            border: '#1e293b',
+                            green: '#00ff88',
+                            red: '#ff2a5f',
+                            amber: '#ffb800',
+                            cyan: '#00e5ff',
+                            purple: '#b829ea'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #060913;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.08) 0%, transparent 40%),
+                linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+            color: #f8fafc;
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+            min-height: 100dvh;
+        }
+
+        body.in-game-lock {
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .fever-active {
+            animation: feverPulse 1.2s infinite alternate;
+            border-color: #ffb800 !important;
+        }
+
+        @keyframes feverPulse {
+            0% {
+                box-shadow: 0 0 18px rgba(255, 184, 0, 0.4), inset 0 0 18px rgba(184, 41, 234, 0.25);
+            }
+            100% {
+                box-shadow: 0 0 35px rgba(184, 41, 234, 0.7), inset 0 0 28px rgba(255, 184, 0, 0.35);
+            }
+        }
+
+        .btn-neon-green {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.16), rgba(0, 255, 136, 0.05));
+            border: 1.5px solid #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+            transition: all 0.15s ease;
+        }
+        .btn-neon-green:active:not(:disabled) {
+            transform: scale(0.96);
+            background: #00ff88;
+            color: #060913;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.7);
+        }
+
+        .btn-neon-amber {
+            background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(255, 184, 0, 0.05));
+            border: 1.5px solid #ffb800;
+            color: #ffb800;
+            box-shadow: 0 0 15px rgba(255, 184, 0, 0.2);
+            transition: all 0.15s ease;
+        }
+        .btn-neon-amber:active:not(:disabled) {
+            transform: scale(0.96);
+            background: #ffb800;
+            color: #060913;
+            box-shadow: 0 0 25px rgba(255, 184, 0, 0.7);
+        }
+
+        .btn-neon-red {
+            background: linear-gradient(135deg, rgba(255, 42, 95, 0.16), rgba(255, 42, 95, 0.05));
+            border: 1.5px solid #ff2a5f;
+            color: #ff2a5f;
+            box-shadow: 0 0 15px rgba(255, 42, 95, 0.2);
+            transition: all 0.15s ease;
+        }
+        .btn-neon-red:active:not(:disabled) {
+            transform: scale(0.96);
+            background: #ff2a5f;
+            color: #ffffff;
+            box-shadow: 0 0 25px rgba(255, 42, 95, 0.7);
+        }
+
+        /* انیمیشن امتیاز شناور */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            20% { transform: translate(-50%, -12px) scale(1.08); }
+            100% { opacity: 0; transform: translate(-50%, -65px) scale(1); }
+        }
+        .floating-feedback {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            animation: floatUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 40;
+            white-space: nowrap;
+        }
+
+        /* اسکرول‌بار سفارشی برای لیدربرد */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        /* باکس‌های شیشه‌ای نیمه‌شفاف برای دیده شدن پس‌زمینه تریدینگ */
+        .neon-box {
+            background: rgba(13, 19, 36, 0.84);
+            border: 1px solid rgba(30, 41, 59, 0.85);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
+        .bg-ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 36s linear infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-2.5 sm:p-4 select-none relative">
+
+    <!-- لایه پس‌زمینه تریدینگ (کندل‌های سبز و قرمز + علائم Bullish / Bearish) -->
+    <div id="traderBackdrop" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- تیکر قیمت محو در پس‌زمینه -->
+        <div class="absolute top-14 left-0 right-0 opacity-[0.09] font-mono text-[11px] tracking-wider whitespace-nowrap overflow-hidden" dir="ltr">
+            <div class="bg-ticker-track gap-6">
+                <span class="text-emerald-400">BULLISH ▲ +4.82%</span>
+                <span class="text-rose-400">BEARISH ▼ -2.14%</span>
+                <span class="text-cyan-400">TEDPIX ▲ +1.95%</span>
+                <span class="text-emerald-400">XAU/USD ▲ +3.10%</span>
+                <span class="text-rose-400">BTC/USDT ▼ -1.68%</span>
+                <span class="text-amber-400">RSI(14) 64.2</span>
+                <span class="text-emerald-400">MACD CROSS ▲</span>
+                <span class="text-rose-400">RESISTANCE ▼</span>
+                <span class="text-emerald-400">BULLISH ▲ +4.82%</span>
+                <span class="text-rose-400">BEARISH ▼ -2.14%</span>
+                <span class="text-cyan-400">TEDPIX ▲ +1.95%</span>
+                <span class="text-emerald-400">XAU/USD ▲ +3.10%</span>
+                <span class="text-rose-400">BTC/USDT ▼ -1.68%</span>
+                <span class="text-amber-400">RSI(14) 64.2</span>
+                <span class="text-emerald-400">MACD CROSS ▲</span>
+                <span class="text-rose-400">RESISTANCE ▼</span>
+            </div>
+        </div>
+
+        <!-- بوم کندل‌استیک‌های زنده در پس‌زمینه -->
+        <canvas id="bgCandlesCanvas" class="w-full h-full opacity-35"></canvas>
+
+        <!-- علائم بزرگ محو Bullish و Bearish در گوشه‌ها -->
+        <div class="absolute bottom-20 right-3 opacity-[0.06] text-emerald-400 font-mono font-black text-3xl sm:text-4xl tracking-widest rotate-[-12deg] select-none" dir="ltr">
+            BULLISH ▲
+        </div>
+        <div class="absolute top-28 left-3 opacity-[0.06] text-rose-400 font-mono font-black text-3xl sm:text-4xl tracking-widest rotate-[10deg] select-none" dir="ltr">
+            ▼ BEARISH
+        </div>
+    </div>
+
+    <!-- هدر ثابت بالای صفحه شامل لوگو و نام انجمن -->
+    <header id="mainHeader" class="relative z-10 w-full max-w-md flex items-center justify-between neon-box rounded-2xl px-3 py-2 mb-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-9 h-9 shrink-0 drop-shadow-[0_0_8px_rgba(0,255,136,0.45)]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#e2e8f0" d="M100 32c-4.5 0-8.9.4-13.1 1.2l-3.2-13.5-15.4 3.7 1.4 13.8c-7.6 3.1-14.5 7.5-20.4 13l-11.5-8-9.1 13 10.3 9.4c-4.3 6.9-7.4 14.6-9.1 22.8l-13.8 1.4v15.8l13.8 1.4c1.7 8.2 4.8 15.9 9.1 22.8l-10.3 9.4 9.1 13 11.5-8c5.9 5.5 12.8 9.9 20.4 13l-1.4 13.8 15.4 3.7 3.2-13.5c4.2.8 8.6 1.2 13.1 1.2s8.9-.4 13.1-1.2l3.2 13.5 15.4-3.7-1.4-13.8c7.6-3.1 14.5-7.5 20.4-13l11.5 8 9.1-13-10.3-9.4c4.3-6.9 7.4-14.6 9.1-22.8l13.8-1.4V88.2l-13.8-1.4c-1.7-8.2-4.8-15.9-9.1-22.8l10.3-9.4-9.1-13-11.5 8c-5.9-5.5-12.8-9.9-20.4-13l1.4-13.8-15.4-3.7-3.2 13.5c-4.2-.8-8.6-1.2-13.1-1.2zm0 22c24.3 0 44 19.7 44 44s-19.7 44-44 44-44-19.7-44-44 19.7-44 44-44z"/>
+                <path fill="#f8fafc" d="M93 52h14l-3 44h-8z"/>
+                <rect x="88" y="48" width="24" height="5" rx="2" fill="#f8fafc"/>
+                <path fill="#ffb800" d="M100 12c-9 11-14 20-9 30 2 4 6 6 9 6s7-2 9-6c5-10 0-19-9-30zm0 14c3 4 4 8 2 12-1 2-3 2-4 0-2-4-1-8 2-12z"/>
+                <rect x="68" y="114" width="11" height="24" rx="2" fill="#00c96b"/>
+                <rect x="84" y="102" width="11" height="36" rx="2" fill="#00ff88"/>
+                <rect x="100" y="108" width="11" height="30" rx="2" fill="#00c96b"/>
+                <rect x="116" y="92" width="11" height="46" rx="2" fill="#00ff88"/>
+                <path d="M26 154 L76 102 L104 114 L158 58" fill="none" stroke="#060913" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M26 154 L76 102 L104 114 L158 58" fill="none" stroke="#00ff88" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                <polygon points="174,42 142,50 164,72" fill="#00ff88"/>
+            </svg>
+            <div class="min-w-0">
+                <h1 class="text-xs sm:text-sm font-black text-white truncate">انجمن علمی بازارهای مالی و سرمایه‌گذاری</h1>
+                <p class="text-[10px] text-cyan-400 font-semibold truncate">چالش پیش‌بینی بازار (Chart Master)</p>
+            </div>
+        </div>
+        <button onclick="openLeaderboardModal()" class="shrink-0 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+            <span>🏆</span>
+            <span class="hidden sm:inline">برترین‌ها</span>
+        </button>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- بخش ۱: صفحه شروع و ثبت‌نام (Start Screen)  -->
+    <!-- ========================================== -->
+    <main id="startScreen" class="relative z-10 w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 my-auto">
+        <!-- باکس قوانین سریع بازی -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-cyan-400">⚡ قوانین چالش ۲۰ کندل آینده چارت:</span>
+                <span class="text-[11px] font-mono bg-slate-800 px-2 py-0.5 rounded-md text-slate-300">زمان شروع: 50s</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                <div class="bg-emerald-950/50 border border-emerald-500/30 rounded-xl p-1.5">
+                    <div class="font-bold text-emerald-400">▲ صعودی</div>
+                    <div class="text-slate-300 mt-0.5 font-mono text-[10px]" dir="ltr">&gt; +3.0%</div>
+                </div>
+                <div class="bg-amber-950/50 border border-amber-500/30 rounded-xl p-1.5">
+                    <div class="font-bold text-amber-400">■ ثابت</div>
+                    <div class="text-slate-300 mt-0.5 font-mono text-[10px]" dir="ltr">-3% ~ +3%</div>
+                </div>
+                <div class="bg-rose-950/50 border border-rose-500/30 rounded-xl p-1.5">
+                    <div class="font-bold text-rose-400">▼ نزولی</div>
+                    <div class="text-slate-300 mt-0.5 font-mono text-[10px]" dir="ltr">&lt; -3.0%</div>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                هرچه <span class="text-white font-semibold">سریع‌تر</span> جواب درست بدی امتیاز بیشتری می‌گیری (تا <span class="text-emerald-400 font-mono font-bold">+200</span> امتیاز + <span class="text-cyan-400 font-mono">4s</span> زمان). ۳ پاسخ درست متوالی امتیاز رو <span class="text-amber-400 font-bold">۲ برابر (x2)</span> می‌کنه!
+            </p>
+        </div>
+
+        <!-- فرم اطلاعات شرکت‌کننده -->
+        <form id="playerForm" class="flex flex-col gap-2.5" onsubmit="return false;">
+            <div>
+                <label class="block text-[11px] text-slate-400 mb-1 mr-1">نام و نام خانوادگی (فقط حروف فارسی) <span class="text-rose-400">*</span></label>
+                <input type="text" id="inputName" required placeholder="مثلاً: علی محمدی"
+                    class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                <p id="nameInlineError" class="hidden text-[11px] text-rose-400 mt-1 mr-1 font-semibold"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">شماره دانشجویی (دقیقاً ۹ رقم) <span class="text-rose-400">*</span></label>
+                    <input type="tel" id="inputStudentId" required inputmode="numeric" placeholder="401123456"
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left" dir="ltr">
+                    <p id="idInlineError" class="hidden text-[11px] text-rose-400 mt-1 mr-1 font-semibold"></p>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">آیدی تلگرام (اختیاری)</label>
+                    <input type="text" id="inputTelegram" placeholder="@username"
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left" dir="ltr">
+                </div>
+            </div>
+        </form>
+
+        <!-- پیام خطای فرم -->
+        <div id="formError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-xl px-3 py-2 text-center"></div>
+
+        <!-- دکمه‌های قیف عضویت در کانال و شروع بازی -->
+        <div class="flex flex-col gap-2 mt-1">
+            <a id="telegramJoinBtn" href="https://t.me/FMAISAIUST" target="_blank" rel="noopener noreferrer" onclick="handleTelegramClick()"
+                class="w-full py-3 px-4 rounded-2xl bg-sky-500/15 border border-sky-400 text-sky-300 hover:bg-sky-500/25 font-bold text-sm flex items-center justify-center gap-2 transition shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                <span id="telegramBtnText">۱. عضویت در کانال تلگرام انجمن</span>
+            </a>
+
+            <button id="startGameBtn" onclick="attemptStartGame()"
+                class="w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-slate-400 border border-slate-700 font-black text-base transition flex items-center justify-center gap-2 cursor-not-allowed">
+                <span>🔒 ابتدا عضو کانال تلگرام شوید</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- بخش ۲: صفحه اصلی بازی (Gameplay Screen)     -->
+    <!-- ========================================== -->
+    <section id="gameScreen" class="relative z-10 hidden w-full max-w-md flex-1 min-h-0 flex-col justify-between gap-2 overflow-hidden">
+        
+        <!-- نوار وضعیت بالای چارت: امتیاز، تایمر و استریک -->
+        <div id="gameHud" class="neon-box rounded-2xl p-2.5 shrink-0 transition-all duration-300">
+            <div class="flex items-center justify-between mb-1.5">
+                <!-- امتیاز -->
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400">امتیاز کل</span>
+                    <span id="scoreDisplay" class="text-lg sm:text-xl font-mono font-extrabold text-emerald-400 leading-none mt-0.5">0</span>
+                </div>
+
+                <!-- نشانگر Fever Mode / Streak -->
+                <div id="streakBadge" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-all">
+                    <span>🔥 زنجیره:</span>
+                    <span id="streakCount" class="font-mono">0</span>
+                </div>
+
+                <!-- تایمر -->
+                <div class="flex flex-col items-end">
+                    <span id="timerLabel" class="text-[10px] text-slate-400">زمان باقی‌مانده</span>
+                    <span id="timerDisplay" class="text-lg sm:text-xl font-mono font-extrabold text-cyan-400 leading-none mt-0.5" dir="ltr">50.0s</span>
+                </div>
+            </div>
+
+            <!-- نوار پیشرفت زمان -->
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="timerBar" class="h-full bg-gradient-to-l from-cyan-400 to-emerald-400 transition-all duration-100" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- باکس نمودار تعاملی -->
+        <div id="chartCard" class="neon-box rounded-3xl p-2.5 flex-1 min-h-0 flex flex-col justify-between relative overflow-hidden">
+            <!-- هدر چارت (قبل از حدس مخفی است تا لو نرود) -->
+            <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
+                <div id="assetMysteryBadge" class="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>دارایی ناشناس #<span id="chartNumberDisplay" class="font-mono">1</span></span>
+                </div>
+                <div id="assetRevealBadge" class="hidden items-center gap-1.5 text-xs font-bold truncate">
+                    <span id="revealedAssetName" class="text-white truncate"></span>
+                    <span id="revealedPeriod" class="text-[10px] text-slate-400 font-mono shrink-0"></span>
+                </div>
+                <span class="text-[10px] text-slate-400 bg-slate-900/90 px-2 py-0.5 rounded-md border border-slate-800 shrink-0">پیش‌بینی ۲۰ کندل آینده</span>
+            </div>
+
+            <!-- بوم رسم نمودار (Canvas) -->
+            <div id="canvasWrapper" class="w-full flex-1 min-h-[120px] relative rounded-2xl bg-[#070b15] border border-slate-800/80 overflow-hidden">
+                <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+                <!-- محل نمایش انیمیشن امتیاز و زمان -->
+                <div id="feedbackContainer"></div>
+            </div>
+
+            <!-- باکس نتیجه کامل پس از ثبت پاسخ (نمایش وضعیت درست/غلط، پاسخ صحیح، نام سهم و دکمه چارت بعدی با نوار تایمر ۴.۵ ثانیه‌ای) -->
+            <div id="revealFooter" class="hidden mt-2 pt-2 border-t border-slate-800 flex-col gap-2 shrink-0">
+                <!-- ردیف وضعیت درست/اشتباه و امتیاز/زمان کسب شده -->
+                <div id="resultBanner" class="rounded-2xl p-2 border flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="resultIcon" class="text-lg shrink-0">✅</span>
+                        <div class="min-w-0">
+                            <div id="resultStatusTitle" class="text-xs font-black truncate">پاسخ درست!</div>
+                            <div id="correctAnswerLabel" class="text-[11px] text-slate-300 truncate">روند واقعی: افزایش</div>
+                        </div>
+                    </div>
+                    <div class="text-left shrink-0">
+                        <div id="earnedScoreBadge" class="text-xs font-mono font-extrabold text-emerald-400" dir="ltr">+150 PTS</div>
+                        <div id="earnedTimeBadge" class="text-[10px] font-mono font-bold text-cyan-400" dir="ltr">+4.0s</div>
+                    </div>
+                </div>
+
+                <!-- ردیف درصد تغییر واقعی و دکمه چارت بعدی با تایمر ۴.۵ ثانیه‌ای -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 shrink-0">
+                        <div class="text-[9px] text-slate-400">تغییر ۲۰ کندل:</div>
+                        <div id="actualChangeText" class="text-xs sm:text-sm font-mono font-extrabold" dir="ltr">+0.0%</div>
+                    </div>
+
+                    <button id="nextChartBtn" onclick="nextChart()"
+                        class="relative flex-1 h-10 rounded-xl overflow-hidden bg-slate-800 border border-cyan-500/40 font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                        <div id="autoNextBar" class="absolute inset-y-0 right-0 bg-gradient-to-l from-cyan-500/35 to-emerald-500/35 transition-none" style="width: 100%;"></div>
+                        <span class="relative z-10">چارت بعدی ⬅</span>
+                        <span id="autoNextCountdownText" class="relative z-10 font-mono text-[11px] text-cyan-300" dir="ltr">4.5s</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های سه‌گانه پیش‌بینی -->
+        <div id="actionButtons" class="grid grid-cols-3 gap-2 shrink-0 pb-0.5">
+            <button onclick="submitGuess('UP')" class="btn-neon-green rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <span class="text-base sm:text-lg font-black">▲ افزایش</span>
+                <span class="text-[10px] font-mono opacity-85" dir="ltr">&gt; +3%</span>
+            </button>
+
+            <button onclick="submitGuess('FLAT')" class="btn-neon-amber rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <span class="text-base sm:text-lg font-black">■ ثابت</span>
+                <span class="text-[10px] font-mono opacity-85" dir="ltr">-3% ~ +3%</span>
+            </button>
+
+            <button onclick="submitGuess('DOWN')" class="btn-neon-red rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <span class="text-base sm:text-lg font-black">▼ کاهش</span>
+                <span class="text-[10px] font-mono opacity-85" dir="ltr">&lt; -3%</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- بخش ۳: صفحه پایان بازی و جدول ۱۰ نفر برتر   -->
+    <!-- ========================================== -->
+    <section id="gameOverScreen" class="relative z-10 hidden w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex-col gap-3.5 my-auto">
+        <div class="text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold mb-1">پایان زمان چالش!</span>
+            <div class="text-3xl sm:text-4xl font-mono font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(0,255,136,0.4)]" id="finalScoreText">0</div>
+            <div class="flex items-center justify-center gap-4 mt-2 text-xs text-slate-300">
+                <div>بهترین رکورد شما: <span id="bestScoreText" class="font-mono font-bold text-amber-400">0</span></div>
+                <div>•</div>
+                <div>دقت پیش‌بینی: <span id="accuracyText" class="font-mono font-bold text-cyan-400">0%</span></div>
+            </div>
+        </div>
+
+        <!-- جدول ۱۰ نفر برتر -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-black text-amber-400 flex items-center gap-1.5">🏆 جدول ۱۰ نفر برتر</span>
+                <span id="dbStatusBadge" class="text-[10px] font-mono text-emerald-400">● LIVE</span>
+            </div>
+            <div id="endLeaderboardList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pl-1 text-xs">
+                <div class="text-center text-slate-500 py-4">در حال بارگذاری رتبه‌بندی...</div>
+            </div>
+        </div>
+
+        <button onclick="restartGame()"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
+            <span>🔄 بازی مجدد و ارتقای رکورد</span>
+        </button>
+    </section>
+
+    <!-- مودال نمایش ۱۰ نفر برتر از صفحه شروع -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h2 class="text-sm sm:text-base font-black text-amber-400 flex items-center gap-2">🏆 ۱۰ نفر برتر چالش بازار</h2>
+                <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="modalLeaderboardList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pl-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- اسکریپت اصلی بازی و اتصال مستقیم به گوگل شیت (Google Sheets) -->
+    <script>
+        // =========================================================================
+        // 1. دیتابیس چارت‌های کندل‌استیک واقعی (CHARTS_DB)
+// ... existing code ... -->
+        // =========================================================================
+        // 2. اتصال مستقیم به Google Sheets برای ذخیره اطلاعات و جدول ۱۰ نفر برتر
+        // کافیست لینک Web App خروجی از Google Apps Script را داخل کوتیشن زیر قرار دهید:
+        // =========================================================================
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxssmcggb2W0c_Uem_jTvaHqFKjKBIwzHZMVibFBPhL46WhPFzjxkJxD2hxIKNG6Wo/exec";
+
+        let isCloudActive = false;
+        let leaderboardData = [];
+
+        async function initCloudSync() {
+            if (!GOOGLE_SHEET_URL || !GOOGLE_SHEET_URL.trim().startsWith("http")) {
+                loadLocalLeaderboard();
+                return;
+            }
+
+            try {
+                const res = await fetch(GOOGLE_SHEET_URL.trim());
+                if (!res.ok) throw new Error("Failed to fetch sheet");
+                const items = await res.json();
+                if (Array.isArray(items)) {
+                    items.sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
+                    leaderboardData = items;
+                    isCloudActive = true;
+                    renderLeaderboardUI();
+                    return;
+                }
+            } catch (err) {
+                // در صورت خطای شبکه، از حافظه محلی به عنوان پشتیبان استفاده می‌شود
+            }
+            loadLocalLeaderboard();
+        }
+
+        function loadLocalLeaderboard() {
+            isCloudActive = false;
+            try {
+                const raw = localStorage.getItem('fmais_chart_master_lb_v2');
+                leaderboardData = raw ? JSON.parse(raw) : [];
+                leaderboardData.sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0));
+            } catch (e) {
+                leaderboardData = [];
+            }
+            renderLeaderboardUI();
+        }
+
+        async function savePlayerScore(newScore) {
+            const sid = state.player.studentId;
+            if (!sid) return 0;
+
+            let bestScore = newScore;
+            const existing = leaderboardData.find(item => String(item.studentId) === String(sid));
+            if (existing && Number(existing.bestScore) > bestScore) {
+                bestScore = Number(existing.bestScore);
+            }
+
+            const record = {
+                name: state.player.name,
+                studentId: sid,
+                telegram: state.player.telegram || '',
+                bestScore: bestScore,
+                lastScore: newScore,
+                correctAnswered: state.correctAnswered,
+                totalAnswered: state.totalAnswered,
+                updatedAt: Date.now()
+            };
+
+            // به‌روزرسانی فوری لیست محلی و جدول رده‌بندی در صفحه
+            const idx = leaderboardData.findIndex(item => String(item.studentId) === String(sid));
+            if (idx > -1) {
+                leaderboardData[idx] = record;
+            } else {
+                leaderboardData.push(record);
+            }
+            leaderboardData.sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
+            try {
+                localStorage.setItem('fmais_chart_master_lb_v2', JSON.stringify(leaderboardData));
+            } catch (e) {}
+            renderLeaderboardUI();
+
+            // ارسال مستقیم به Google Sheets
+            if (GOOGLE_SHEET_URL && GOOGLE_SHEET_URL.trim().startsWith("http")) {
+                try {
+                    const response = await fetch(GOOGLE_SHEET_URL.trim(), {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(record)
+                    });
+                    const result = await response.json();
+                    isCloudActive = true;
+                    if (result && typeof result.bestScore === "number") {
+                        record.bestScore = result.bestScore;
+                    }
+                    await initCloudSync();
+                    return record.bestScore;
+                } catch (e) {
+                    // ثبت پشتیبان در صورت اختلال اینترنت
+                }
+            }
+
+            return record.bestScore;
+        }
+
+        function renderLeaderboardUI() {
+            const containers = [
+                document.getElementById('endLeaderboardList'),
+                document.getElementById('modalLeaderboardList')
+            ];
+
+            const statusBadge = document.getElementById('dbStatusBadge');
+            if (statusBadge) {
+                statusBadge.textContent = isCloudActive ? '● GOOGLE SHEETS' : '● TOP 10';
+            }
+
+            containers.forEach(container => {
+                if (!container) return;
+                if (!leaderboardData.length) {
+                    container.innerHTML = '<div class="text-center text-slate-500 py-4">هنوز رکوردی ثبت نشده است. اولین نفر باشید!</div>';
+                    return;
+                }
+
+                // نمایش دقیقاً ۱۰ نفر برتر در لیست
+                container.innerHTML = leaderboardData.slice(0, 10).map((item, idx) => {
+                    const isMe = state.player.studentId && String(item.studentId) === String(state.player.studentId);
+                    const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    return `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMe ? 'bg-cyan-500/15 border-cyan-400/50' : 'bg-slate-900/70 border-slate-800/80'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono font-bold text-amber-400 w-6 text-center shrink-0">${rankBadge}</span>
+                                <span class="font-bold text-slate-200 truncate">${escapeHtml(item.name)}</span>
+                            </div>
+                            <span class="font-mono font-extrabold text-emerald-400 shrink-0">${Number(item.bestScore || 0).toLocaleString('en-US')}</span>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // =========================================================================
+        // 2.5 موتور تولید خودکار چارت‌های غیرتکراری از سری کندل‌های واقعی
+        // =========================================================================
+        function buildDynamicChartDeck() {
+            const seriesMap = new Map();
+            CHARTS_DB.forEach(item => {
+                if (!seriesMap.has(item.assetName)) {
+                    seriesMap.set(item.assetName, {
+                        assetName: item.assetName,
+                        candles: []
+                    });
+                }
+                const entry = seriesMap.get(item.assetName);
+                const combined = [...item.history, ...item.future];
+                combined.forEach(c => {
+                    const last = entry.candles[entry.candles.length - 1];
+                    if (!last || last[0] !== c[0] || last[3] !== c[3]) {
+                        entry.candles.push(c);
+                    }
+                });
+            });
+
+            const historyLen = 15;
+            const futureLen = 20;
+            const windowSize = historyLen + futureLen;
+            const buckets = { UP: [], FLAT: [], DOWN: [] };
+            let autoId = 1;
+
+            seriesMap.forEach(series => {
+                const candles = series.candles;
+                if (candles.length < windowSize) return;
+
+                for (let start = 0; start <= candles.length - windowSize; start += 2) {
+                    const history = candles.slice(start, start + historyLen);
+                    const future = candles.slice(start + historyLen, start + windowSize);
+                    const startClose = history[history.length - 1][3];
+                    const endClose = future[future.length - 1][3];
+                    const pct = ((endClose - startClose) / startClose) * 100;
+
+                    const direction = pct > 3 ? 'UP' : (pct < -3 ? 'DOWN' : 'FLAT');
+                    buckets[direction].push({
+                        id: autoId++,
+                        assetName: series.assetName,
+                        period: `بخش #${start + 1} تا #${start + windowSize}`,
+                        history,
+                        future,
+                        actualChangePercent: pct
+                    });
+                }
+            });
+
+            const upShuffled = shuffleDeck(buckets.UP);
+            const flatShuffled = shuffleDeck(buckets.FLAT);
+            const downShuffled = shuffleDeck(buckets.DOWN);
+
+            const balancedDeck = [];
+            const maxLen = Math.max(upShuffled.length, flatShuffled.length, downShuffled.length);
+            for (let i = 0; i < maxLen; i++) {
+                if (i < upShuffled.length) balancedDeck.push(upShuffled[i]);
+                if (i < flatShuffled.length) balancedDeck.push(flatShuffled[i]);
+                if (i < downShuffled.length) balancedDeck.push(downShuffled[i]);
+            }
+
+            return balancedDeck.length > 0 ? shuffleDeck(balancedDeck) : shuffleDeck(CHARTS_DB);
+        }
+
+        // =========================================================================
+        // 3. وضعیت بازی و اعتبارسنجی فرم ورود
+        // =========================================================================
+        const state = {
+            joinedTelegram: false,
+            player: { name: '', studentId: '', telegram: '' },
+            deck: [],
+            deckIndex: 0,
+            timeLeft: 50.0,
+            score: 0,
+            streak: 0,
+            totalAnswered: 0,
+            correctAnswered: 0,
+            isRevealing: false,
+            revealProgress: 0,
+            chartShownAt: 0,
+            timerInterval: null,
+            autoNextRaf: null,
+            revealRaf: null
+        };
+
+        function toEnglishDigits(str) {
+            return String(str || '')
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        function isValidPersianFullName(name) {
+            const trimmed = name.trim();
+            const persianOnly = /^[\u0600-\u06FF\s\u200C]{3,}$/;
+            const parts = trimmed.split(/\s+/).filter(Boolean);
+            return persianOnly.test(trimmed) && parts.length >= 2;
+        }
+
+        const inputNameEl = document.getElementById('inputName');
+        const inputStudentIdEl = document.getElementById('inputStudentId');
+        const nameInlineError = document.getElementById('nameInlineError');
+        const idInlineError = document.getElementById('idInlineError');
+
+        if (inputNameEl) {
+            inputNameEl.addEventListener('input', () => {
+                const val = inputNameEl.value;
+                if (!val.trim()) {
+                    nameInlineError.classList.add('hidden');
+                    return;
+                }
+                if (!isValidPersianFullName(val)) {
+                    nameInlineError.textContent = 'نام و نام خانوادگی باید کامل و فقط با حروف فارسی باشد.';
+                    nameInlineError.classList.remove('hidden');
+                } else {
+                    nameInlineError.classList.add('hidden');
+                }
+            });
+        }
+
+        if (inputStudentIdEl) {
+            inputStudentIdEl.addEventListener('input', () => {
+                const normalized = toEnglishDigits(inputStudentIdEl.value).replace(/\s+/g, '');
+                inputStudentIdEl.value = normalized;
+                if (!normalized) {
+                    idInlineError.classList.add('hidden');
+                    return;
+                }
+                if (!/^\d{9}$/.test(normalized)) {
+                    idInlineError.textContent = `شماره دانشجویی باید دقیقاً ۹ رقم باشد (فعلی: ${normalized.length} رقم).`;
+                    idInlineError.classList.remove('hidden');
+                } else {
+                    idInlineError.classList.add('hidden');
+                }
+            });
+        }
+
+        window.handleTelegramClick = function() {
+            state.joinedTelegram = true;
+            const tgBtn = document.getElementById('telegramJoinBtn');
+            const tgText = document.getElementById('telegramBtnText');
+            const startBtn = document.getElementById('startGameBtn');
+
+            if (tgBtn) {
+                tgBtn.classList.remove('bg-sky-500/15', 'border-sky-400', 'text-sky-300');
+                tgBtn.classList.add('bg-emerald-500/15', 'border-emerald-400', 'text-emerald-300');
+            }
+            if (tgText) {
+                tgText.textContent = '✅ کانال تلگرام انجمن باز شد';
+            }
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.classList.remove('bg-slate-800', 'text-slate-400', 'border-slate-700', 'cursor-not-allowed');
+                startBtn.classList.add('bg-gradient-to-r', 'from-emerald-400', 'to-cyan-400', 'text-slate-950', 'shadow-[0_0_20px_rgba(0,255,136,0.35)]', 'cursor-pointer');
+                startBtn.innerHTML = '<span>🚀 شروع چالش پیش‌بینی</span>';
+            }
+        };
+
+        window.attemptStartGame = function() {
+            const formError = document.getElementById('formError');
+            formError.classList.add('hidden');
+
+            if (!state.joinedTelegram) {
+                formError.textContent = 'لطفاً ابتدا روی دکمه عضویت در کانال تلگرام انجمن کلیک کنید.';
+                formError.classList.remove('hidden');
+                return;
+            }
+
+            const nameVal = (inputNameEl ? inputNameEl.value : '').trim();
+            const idVal = toEnglishDigits(inputStudentIdEl ? inputStudentIdEl.value : '').trim();
+            const tgVal = (document.getElementById('inputTelegram')?.value || '').trim();
+
+            let hasError = false;
+            if (!isValidPersianFullName(nameVal)) {
+                nameInlineError.textContent = 'لطفاً نام و نام خانوادگی را کامل و فقط با حروف فارسی وارد کنید.';
+                nameInlineError.classList.remove('hidden');
+                hasError = true;
+            }
+
+            if (!/^\d{9}$/.test(idVal)) {
+                idInlineError.textContent = `شماره دانشجویی الزامی است و باید دقیقاً ۹ رقم باشد (فعلی: ${idVal.length} رقم).`;
+                idInlineError.classList.remove('hidden');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            state.player = { name: nameVal, studentId: idVal, telegram: tgVal };
+            startNewSession();
+        };
+
+        function shuffleDeck(items) {
+            const arr = [...items];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startNewSession() {
+    clearTimers();
+    state.deck = buildDynamicChartDeck();
+    state.deckIndex = 0;
+    state.timeLeft = 50.0;
+    state.score = 0;
+            state.streak = 0;
+            state.totalAnswered = 0;
+            state.correctAnswered = 0;
+            state.isRevealing = false;
+            state.revealProgress = 0;
+
+            document.body.classList.add('in-game-lock');
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            updateHudUI();
+            prepareCurrentChart();
+
+            state.timerInterval = setInterval(() => {
+                if (!state.isRevealing) {
+                    state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+                    updateHudUI();
+                    if (state.timeLeft <= 0) {
+                        finishGame();
+                    }
+                }
+            }, 100);
+        }
+
+        function getCurrentChart() {
+            return state.deck[state.deckIndex];
+        }
+
+        function updateHudUI() {
+            const scoreEl = document.getElementById('scoreDisplay');
+            const timerEl = document.getElementById('timerDisplay');
+            const timerBar = document.getElementById('timerBar');
+            const streakBadge = document.getElementById('streakBadge');
+            const streakCount = document.getElementById('streakCount');
+            const gameHud = document.getElementById('gameHud');
+
+            if (scoreEl) scoreEl.textContent = state.score.toLocaleString('en-US');
+            if (timerEl) {
+                timerEl.textContent = `${state.timeLeft.toFixed(1)}s`;
+                if (state.timeLeft <= 10) {
+                    timerEl.classList.remove('text-cyan-400');
+                    timerEl.classList.add('text-rose-400');
+                } else {
+                    timerEl.classList.remove('text-rose-400');
+                    timerEl.classList.add('text-cyan-400');
+                }
+            }
+            if (timerBar) {
+                const pct = Math.min(100, (state.timeLeft / 50) * 100);
+                timerBar.style.width = `${pct}%`;
+            }
+            if (streakCount) streakCount.textContent = state.streak;
+
+            if (state.streak >= 3) {
+                streakBadge?.classList.add('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+                gameHud?.classList.add('fever-active');
+            } else {
+                streakBadge?.classList.remove('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+                gameHud?.classList.remove('fever-active');
+            }
+        }
+
+        function prepareCurrentChart() {
+            if (state.deckIndex >= state.deck.length) {
+                finishGame(true);
+                return;
+            }
+
+            state.isRevealing = false;
+            state.revealProgress = 0;
+            state.chartShownAt = performance.now();
+
+            document.getElementById('chartNumberDisplay').textContent = state.deckIndex + 1;
+            document.getElementById('assetMysteryBadge').classList.remove('hidden');
+            const revealBadge = document.getElementById('assetRevealBadge');
+            revealBadge.classList.add('hidden');
+            revealBadge.classList.remove('flex');
+
+            const revealFooter = document.getElementById('revealFooter');
+            revealFooter.classList.add('hidden');
+            revealFooter.classList.remove('flex');
+
+            const actionBtns = document.getElementById('actionButtons');
+            actionBtns.classList.remove('hidden');
+            actionBtns.querySelectorAll('button').forEach(b => b.disabled = false);
+
+            requestAnimationFrame(() => drawChartCanvas());
+        }
+
+        window.submitGuess = function(guess) {
+            if (state.isRevealing) return;
+            state.isRevealing = true;
+            state.totalAnswered++;
+
+            const reactionSec = (performance.now() - state.chartShownAt) / 1000;
+            const chart = getCurrentChart();
+
+            const lastHistClose = chart.history[chart.history.length - 1][3];
+            const lastFutureClose = chart.future[chart.future.length - 1][3];
+            const pct = typeof chart.actualChangePercent === 'number'
+                ? chart.actualChangePercent
+                : ((lastFutureClose - lastHistClose) / lastHistClose) * 100;
+
+            let actualDirection = 'FLAT';
+            let actualTitle = 'ثابت (-3% تا +3%)';
+            if (pct > 3) {
+                actualDirection = 'UP';
+                actualTitle = 'افزایش (> +3%)';
+            } else if (pct < -3) {
+                actualDirection = 'DOWN';
+                actualTitle = 'کاهش (< -3%)';
+            }
+
+            const isCorrect = guess === actualDirection;
+            const actionBtns = document.getElementById('actionButtons');
+            actionBtns.querySelectorAll('button').forEach(b => b.disabled = true);
+            actionBtns.classList.add('hidden');
+
+            document.getElementById('assetMysteryBadge').classList.add('hidden');
+            const revealBadge = document.getElementById('assetRevealBadge');
+            revealBadge.classList.remove('hidden');
+            revealBadge.classList.add('flex');
+            document.getElementById('revealedAssetName').textContent = chart.assetName;
+            document.getElementById('revealedPeriod').textContent = chart.period ? `(${chart.period})` : '';
+
+            const revealFooter = document.getElementById('revealFooter');
+            revealFooter.classList.remove('hidden');
+            revealFooter.classList.add('flex');
+
+            const banner = document.getElementById('resultBanner');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultStatusTitle = document.getElementById('resultStatusTitle');
+            const correctAnswerLabel = document.getElementById('correctAnswerLabel');
+            const earnedScoreBadge = document.getElementById('earnedScoreBadge');
+            const earnedTimeBadge = document.getElementById('earnedTimeBadge');
+            const actualChangeText = document.getElementById('actualChangeText');
+
+            const sign = pct >= 0 ? '+' : '';
+            actualChangeText.textContent = `${sign}${pct.toFixed(2)}%`;
+            actualChangeText.className = `text-xs sm:text-sm font-mono font-extrabold ${pct > 3 ? 'text-emerald-400' : pct < -3 ? 'text-rose-400' : 'text-amber-400'}`;
+            correctAnswerLabel.textContent = `روند واقعی: ${actualTitle}`;
+
+            if (isCorrect) {
+                state.streak++;
+                state.correctAnswered++;
+                state.timeLeft += 4.0;
+
+                let speedBonus = 0;
+                if (reactionSec < 2) speedBonus = 100;
+                else if (reactionSec < 4) speedBonus = 50;
+                else if (reactionSec < 7) speedBonus = 20;
+
+                const mult = state.streak >= 3 ? 2 : 1;
+                const gained = (100 + speedBonus) * mult;
+                state.score += gained;
+
+                banner.className = 'rounded-2xl p-2 border flex items-center justify-between gap-2 bg-emerald-950/50 border-emerald-500/40';
+                resultIcon.textContent = '✅';
+                resultStatusTitle.textContent = mult > 1 ? 'پاسخ درست! (ضریب ۲ برابر 🔥)' : 'پاسخ درست!';
+                resultStatusTitle.className = 'text-xs font-black truncate text-emerald-400';
+                earnedScoreBadge.textContent = `+${gained} PTS`;
+                earnedScoreBadge.className = 'text-xs font-mono font-extrabold text-emerald-400';
+                earnedTimeBadge.textContent = '+4.0s';
+                earnedTimeBadge.className = 'text-[10px] font-mono font-bold text-cyan-400';
+                showFloatingFeedback(`+${gained} PTS  |  +4.0s`, 'text-emerald-400');
+            } else {
+                state.streak = 0;
+                state.timeLeft = Math.max(0, state.timeLeft - 5.0);
+
+                banner.className = 'rounded-2xl p-2 border flex items-center justify-between gap-2 bg-rose-950/50 border-rose-500/40';
+                resultIcon.textContent = '❌';
+                resultStatusTitle.textContent = 'پیش‌بینی اشتباه!';
+                resultStatusTitle.className = 'text-xs font-black truncate text-rose-400';
+                earnedScoreBadge.textContent = '0 PTS';
+                earnedScoreBadge.className = 'text-xs font-mono font-extrabold text-slate-400';
+                earnedTimeBadge.textContent = '-5.0s';
+                earnedTimeBadge.className = 'text-[10px] font-mono font-bold text-rose-400';
+                showFloatingFeedback('-5.0s', 'text-rose-400');
+            }
+
+            updateHudUI();
+            animateFutureReveal();
+
+            if (state.timeLeft <= 0) {
+                setTimeout(() => finishGame(), 1300);
+                return;
+            }
+
+            startAutoNextCountdown(4500);
+        };
+
+        function showFloatingFeedback(text, colorClass) {
+            const container = document.getElementById('feedbackContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = `floating-feedback font-mono font-black text-base px-3 py-1 rounded-full bg-slate-950/90 border border-slate-700 shadow-lg ${colorClass}`;
+            el.dir = 'ltr';
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        }
+
+        function animateFutureReveal() {
+            const start = performance.now();
+            const duration = 550;
+            function step(now) {
+                state.revealProgress = Math.min(1, (now - start) / duration);
+                drawChartCanvas();
+                if (state.revealProgress < 1) {
+                    state.revealRaf = requestAnimationFrame(step);
+                }
+            }
+            state.revealRaf = requestAnimationFrame(step);
+        }
+
+        function startAutoNextCountdown(durationMs) {
+            const start = performance.now();
+            const bar = document.getElementById('autoNextBar');
+            const label = document.getElementById('autoNextCountdownText');
+
+            function tick(now) {
+                const elapsed = now - start;
+                const rem = Math.max(0, durationMs - elapsed);
+                if (bar) bar.style.width = `${(rem / durationMs) * 100}%`;
+                if (label) label.textContent = `${(rem / 1000).toFixed(1)}s`;
+
+                if (rem > 0) {
+                    state.autoNextRaf = requestAnimationFrame(tick);
+                } else {
+                    window.nextChart();
+                }
+            }
+            state.autoNextRaf = requestAnimationFrame(tick);
+        }
+
+        function clearTimers() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            if (state.autoNextRaf) cancelAnimationFrame(state.autoNextRaf);
+            if (state.revealRaf) cancelAnimationFrame(state.revealRaf);
+        }
+
+        window.nextChart = function() {
+            if (state.autoNextRaf) cancelAnimationFrame(state.autoNextRaf);
+            if (state.revealRaf) cancelAnimationFrame(state.revealRaf);
+            state.deckIndex++;
+            prepareCurrentChart();
+        };
+
+        async function finishGame(completedAll = false) {
+            clearTimers();
+            document.body.classList.remove('in-game-lock');
+
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+
+            const endScreen = document.getElementById('gameOverScreen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('flex');
+
+            document.getElementById('finalScoreText').textContent = state.score.toLocaleString('en-US');
+            const acc = state.totalAnswered > 0 ? Math.round((state.correctAnswered / state.totalAnswered) * 100) : 0;
+            document.getElementById('accuracyText').textContent = `${acc}%`;
+
+            const best = await savePlayerScore(state.score);
+            document.getElementById('bestScoreText').textContent = Number(best || state.score).toLocaleString('en-US');
+        }
+
+        window.restartGame = function() {
+            startNewSession();
+        };
+
+        // =========================================================================
+        // 4. رسم نمودار کندل‌استیک واقعی (Candlestick Renderer)
+        // =========================================================================
+        function drawChartCanvas() {
+            const canvas = document.getElementById('chartCanvas');
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!canvas || !wrapper || !state.deck.length) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const chart = getCurrentChart();
+            const history = chart.history;
+            const future = chart.future;
+            const allCandles = [...history, ...future];
+
+            // محاسبه کمترین و بیشترین قیمت کل کندل‌ها (Low و High)
+            let minVal = Infinity;
+            let maxVal = -Infinity;
+            allCandles.forEach(c => {
+                if (c[2] < minVal) minVal = c[2];
+                if (c[1] > maxVal) maxVal = c[1];
+            });
+            const range = (maxVal - minVal) || 1;
+            const padTop = 20;
+            const padBottom = 20;
+            const padLeft = 12;
+            const padRight = 12;
+
+            const totalCount = allCandles.length;
+            const slotWidth = (w - padLeft - padRight) / Math.max(1, totalCount);
+            const candleBodyWidth = Math.max(2.5, Math.min(11, slotWidth * 0.68));
+            const getCenterX = (idx) => padLeft + idx * slotWidth + slotWidth / 2;
+            const getY = (val) => h - padBottom - ((val - minVal) / range) * (h - padTop - padBottom);
+
+            // رسم خطوط شبکه (Grid)
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 3; i++) {
+                const gy = padTop + ((h - padTop - padBottom) / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, gy);
+                ctx.lineTo(w - padRight, gy);
+                ctx.stroke();
+            }
+
+            // خط عمودی جداکننده «اکنون» و «۶ ماه آینده»
+            const splitX = getCenterX(history.length - 1) + slotWidth / 2;
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(splitX, 8);
+            ctx.lineTo(splitX, h - 8);
+            ctx.stroke();
+            ctx.restore();
+
+            // ناحیه مرموز ۶ ماه آینده قبل از پاسخ
+            if (!state.isRevealing) {
+                ctx.fillStyle = 'rgba(0, 229, 255, 0.04)';
+                ctx.fillRect(splitX, 0, w - splitX, h);
+
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.font = 'bold 26px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('?', splitX + (w - splitX) / 2, h / 2 + 8);
+            }
+
+            // تابع کمکی رسم یک کندل [Open, High, Low, Close]
+            function renderCandle(candle, idx, isFuture) {
+                const [open, high, low, close] = candle;
+                const cx = getCenterX(idx);
+                const isBullish = close >= open;
+                const color = isBullish ? '#00ff88' : '#ff2a5f';
+
+                const yHigh = getY(high);
+                const yLow = getY(low);
+                const yOpen = getY(open);
+                const yClose = getY(close);
+
+                // فیتیله (Shadow / Wick)
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(cx, yHigh);
+                ctx.lineTo(cx, yLow);
+                ctx.stroke();
+
+                // بدنه کندل (Body)
+                const bodyTop = Math.min(yOpen, yClose);
+                const bodyHeight = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillStyle = color;
+                if (isFuture) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 6;
+                }
+                ctx.fillRect(cx - candleBodyWidth / 2, bodyTop, candleBodyWidth, bodyHeight);
+                ctx.shadowBlur = 0;
+            }
+
+            // رسم کندل‌های گذشته (History)
+            history.forEach((candle, idx) => {
+                renderCandle(candle, idx, false);
+            });
+
+            // رسم کندل‌های ۶ ماه آینده پس از ثبت پاسخ بازیکن
+            if (state.isRevealing && future.length > 0) {
+                const visibleCount = Math.max(1, Math.ceil(future.length * state.revealProgress));
+                for (let i = 0; i < visibleCount; i++) {
+                    renderCandle(future[i], history.length + i, true);
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            initBgCandles();
+            if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+                drawChartCanvas();
+            }
+        });
+
+        // =========================================================================
+        // 5. پس‌زمینه زنده کندل‌استیک تریدینگ (Bullish / Bearish Candlesticks)
+        // =========================================================================
+        let bgCandles = [];
+        let bgOffset = 0;
+
+        function initBgCandles() {
+            const canvas = document.getElementById('bgCandlesCanvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+
+            const step = 22;
+            const count = Math.ceil(window.innerWidth / step) + 6;
+            bgCandles = [];
+            let price = window.innerHeight * 0.55;
+
+            for (let i = 0; i < count; i++) {
+                price = generateNextBgCandle(price, window.innerHeight);
+            }
+        }
+
+        function generateNextBgCandle(prevClose, viewH) {
+            const isBull = Math.random() > 0.48;
+            const bodySize = 10 + Math.random() * 28;
+            const open = prevClose;
+            let close = isBull ? open - bodySize : open + bodySize;
+
+            // نگه داشتن کندل‌ها در محدوده عمودی صفحه
+            if (close < viewH * 0.18) close = open + bodySize;
+            if (close > viewH * 0.85) close = open - bodySize;
+
+            const high = Math.min(open, close) - (4 + Math.random() * 14);
+            const low = Math.max(open, close) + (4 + Math.random() * 14);
+
+            bgCandles.push({ open, close, high, low, bull: close < open });
+            return close;
+        }
+
+        function animateBgCandles() {
+            const canvas = document.getElementById('bgCandlesCanvas');
+            if (canvas) {
+                const dpr = window.devicePixelRatio || 1;
+                const ctx = canvas.getContext('2d');
+                ctx.save();
+                ctx.scale(dpr, dpr);
+
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+
+                const step = 22;
+                const candleW = 8;
+                bgOffset += 0.25;
+
+                if (bgOffset >= step) {
+                    bgOffset -= step;
+                    bgCandles.shift();
+                    const last = bgCandles[bgCandles.length - 1];
+                    generateNextBgCandle(last ? last.close : h * 0.5, h);
+                }
+
+                bgCandles.forEach((c, idx) => {
+                    const x = idx * step - bgOffset;
+                    const color = c.bull ? '#00ff88' : '#ff2a5f';
+
+                    // فیتیله کندل (Wick)
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + candleW / 2, c.high);
+                    ctx.lineTo(x + candleW / 2, c.low);
+                    ctx.stroke();
+
+                    // بدنه کندل (Body)
+                    ctx.fillStyle = color;
+                    const top = Math.min(c.open, c.close);
+                    const bodyH = Math.max(3, Math.abs(c.close - c.open));
+                    ctx.fillRect(x, top, candleW, bodyH);
+                });
+
+                ctx.restore();
+            }
+            requestAnimationFrame(animateBgCandles);
+        }
+
+        initBgCandles();
+        animateBgCandles();
+
+        // کنترل مودال جدول رده‌بندی
+        window.openLeaderboardModal = function() {
+            renderLeaderboardUI();
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+        };
+        window.closeLeaderboardModal = function() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        };
+
+        initCloudSync();
+    </script>
+</body>
+</html>
