@@ -231,9 +231,9 @@
             <button id="soundToggleBtn" onclick="toggleSound()" title="قطع/وصل صدای بازی" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 flex items-center justify-center text-sm transition cursor-pointer">
                 🔊
             </button>
-            <button id="headerMyHistoryBtn" onclick="openMyHistoryModal()" title="مشاهده سوابق و رکوردهای من" class="hidden bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold items-center gap-1 transition cursor-pointer">
-                <span>📜</span>
-                <span class="hidden sm:inline">سوابق من</span>
+            <button id="headerMyHistoryBtn" onclick="openMyHistoryModal()" title="پروفایل کاربری، ویرایش مشخصات و سوابق" class="hidden bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold items-center gap-1 transition cursor-pointer">
+                <span>👤</span>
+                <span class="hidden sm:inline">پروفایل من</span>
             </button>
             <button onclick="openLeaderboardModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
                 <span>🏆</span>
@@ -547,8 +547,8 @@
         <div class="flex flex-col sm:flex-row gap-2 relative z-10">
             <button onclick="openMyHistoryModal()"
                 class="w-full sm:w-auto py-3 px-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
-                <span>📜</span>
-                <span>سوابق من</span>
+                <span>👤</span>
+                <span>پروفایل من</span>
             </button>
             <button onclick="restartGame()"
                 class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
@@ -568,15 +568,15 @@
         </div>
     </div>
 
-    <!-- مودال سوابق و رکوردهای قبلی بازیکن (فقط پس از ورود با حساب خود بازیکن) -->
+    <!-- مودال پروفایل من (ویرایش مشخصات از جمله شماره دانشجویی + مشاهده سوابق و رکوردها) -->
     <div id="myHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3 max-h-[88dvh]">
+        <div class="w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3 max-h-[90dvh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 shrink-0">
-                <h2 class="text-sm sm:text-base font-black text-cyan-400 flex items-center gap-2">📜 سوابق و رکوردهای شخصی من</h2>
+                <h2 class="text-sm sm:text-base font-black text-cyan-400 flex items-center gap-2">👤 پروفایل کاربری و سوابق من</h2>
                 <button onclick="closeMyHistoryModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
             </div>
 
-            <!-- کارت خلاصه پروفایل و بهترین رکورد -->
+            <!-- کارت خلاصه پروفایل، رتبه تحلیلی و بهترین رکورد -->
             <div id="myHistorySummary" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shrink-0 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -586,9 +586,55 @@
                         </div>
                         <div id="histPlayerSub" class="text-[11px] text-slate-400 truncate mt-0.5">-</div>
                     </div>
-                    <div class="text-left shrink-0 bg-amber-500/15 border border-amber-400/40 rounded-xl px-2.5 py-1">
-                        <div class="text-[9px] text-amber-300">بهترین رکورد</div>
-                        <div id="histBestScore" class="text-sm font-mono font-black text-amber-400">0</div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="toggleProfileEditFormBtn" onclick="toggleProfileEditForm()"
+                            class="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition cursor-pointer">
+                            ✏️ ویرایش اطلاعات
+                        </button>
+                        <div class="text-left bg-amber-500/15 border border-amber-400/40 rounded-xl px-2.5 py-1">
+                            <div class="text-[9px] text-amber-300">بهترین رکورد</div>
+                            <div id="histBestScore" class="text-sm font-mono font-black text-amber-400">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فرم ویرایش کامل اطلاعات پروفایل (شامل شماره دانشجویی، نام، نام مستعار و تلگرام) -->
+                <div id="profileEditFormBox" class="hidden bg-slate-950/90 border border-cyan-500/35 rounded-xl p-2.5 flex flex-col gap-2">
+                    <div class="text-[11px] font-bold text-cyan-300">✏️ ویرایش مشخصات حساب کاربری:</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">شماره دانشجویی (۹ رقم)</label>
+                            <input type="text" id="profEditStudentId" inputmode="numeric" maxlength="9"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white outline-none text-left" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">آیدی تلگرام</label>
+                            <input type="text" id="profEditTelegram" placeholder="@username"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white outline-none text-left" dir="ltr">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">نام و نام خانوادگی (فارسی)</label>
+                            <input type="text" id="profEditName"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">نام نمایشی در جدول</label>
+                            <input type="text" id="profEditDisplayName" maxlength="24"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        </div>
+                    </div>
+                    <div id="profEditMsg" class="hidden text-[10px] font-bold rounded-lg px-2.5 py-1.5 text-center"></div>
+                    <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                        <button type="button" onclick="toggleProfileEditForm(false)"
+                            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer">
+                            انصراف
+                        </button>
+                        <button type="button" id="saveProfileEditBtn" onclick="saveProfileEditsFromModal()"
+                            class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 text-[11px] font-black cursor-pointer">
+                            💾 ذخیره تغییرات
+                        </button>
                     </div>
                 </div>
 
@@ -1426,7 +1472,7 @@
                 };
             }
 
-            // نمایش دکمه «سوابق من» در هدر فقط پس از ورود موفق بازیکن
+            // نمایش دکمه «پروفایل من» در هدر فقط پس از ورود موفق بازیکن
             const headerHistBtn = document.getElementById("headerMyHistoryBtn");
             if (headerHistBtn) {
                 headerHistBtn.classList.remove("hidden");
@@ -2189,19 +2235,193 @@
         }
 
         async function openMyHistoryModal() {
-            // فقط در صورتی که بازیکن با حساب خود وارد شده باشد اجازه مشاهده سوابق داده می‌شود
+            // فقط در صورتی که بازیکن با حساب خود وارد شده باشد اجازه مشاهده پروفایل داده می‌شود
             if (!playerData || !playerData.studentId || !/^\d{9}$/.test(playerData.studentId)) {
                 return;
             }
             playSfx("click");
             const modal = document.getElementById("myHistoryModal");
             modal.classList.remove("hidden");
+            toggleProfileEditForm(false);
             await renderPlayerHistoryBySid(playerData.studentId);
         }
 
         function closeMyHistoryModal() {
             playSfx("click");
+            toggleProfileEditForm(false);
             document.getElementById("myHistoryModal").classList.add("hidden");
+        }
+
+        function toggleProfileEditForm(forceState) {
+            const box = document.getElementById("profileEditFormBox");
+            const msgEl = document.getElementById("profEditMsg");
+            if (!box) return;
+            const shouldOpen = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
+            if (msgEl) msgEl.classList.add("hidden");
+
+            if (shouldOpen) {
+                playSfx("click");
+                document.getElementById("profEditStudentId").value = playerData.studentId || "";
+                document.getElementById("profEditName").value = playerData.name || "";
+                document.getElementById("profEditDisplayName").value = (playerData.displayName && playerData.displayName !== playerData.name)
+                    ? playerData.displayName
+                    : "";
+                document.getElementById("profEditTelegram").value = (playerData.telegram && playerData.telegram !== "-")
+                    ? playerData.telegram
+                    : "";
+                box.classList.remove("hidden");
+            } else {
+                box.classList.add("hidden");
+            }
+        }
+
+        async function saveProfileEditsFromModal() {
+            const msgEl = document.getElementById("profEditMsg");
+            const saveBtn = document.getElementById("saveProfileEditBtn");
+            const newSidRaw = normalizeDigits(document.getElementById("profEditStudentId").value).trim();
+            document.getElementById("profEditStudentId").value = newSidRaw;
+            const newNameRaw = document.getElementById("profEditName").value.trim().replace(/\s+/g, " ");
+            const newDisplayRaw = document.getElementById("profEditDisplayName").value.trim().replace(/\s+/g, " ");
+            let newTgRaw = document.getElementById("profEditTelegram").value.trim();
+            if (newTgRaw && !newTgRaw.startsWith("@")) newTgRaw = "@" + newTgRaw;
+
+            const showMsg = (text, isErr) => {
+                msgEl.textContent = text;
+                msgEl.className = isErr
+                    ? "text-[10px] font-bold rounded-lg px-2.5 py-1.5 text-center bg-rose-950/60 border border-rose-500/40 text-rose-300"
+                    : "text-[10px] font-bold rounded-lg px-2.5 py-1.5 text-center bg-emerald-950/60 border border-emerald-500/40 text-emerald-300";
+                msgEl.classList.remove("hidden");
+            };
+
+            const sidCheck = validateStudentId(newSidRaw);
+            if (!sidCheck.valid) {
+                playSfx("lose");
+                showMsg(sidCheck.message, true);
+                return;
+            }
+            if (!validatePersianName(newNameRaw)) {
+                playSfx("lose");
+                showMsg("نام و نام خانوادگی را کامل و فقط با حروف فارسی وارد کنید.", true);
+                return;
+            }
+
+            const oldSid = String(playerData.studentId);
+            const newSid = sidCheck.value;
+            const finalDisplay = newDisplayRaw || newNameRaw;
+            const finalTg = newTgRaw || "-";
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = "⏳ در حال ذخیره...";
+
+            try {
+                // انتقال تاریخچه و رکورد محلی در صورت تغییر شماره دانشجویی
+                const allProfiles = getLocalProfiles();
+                const allHistory = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "{}");
+                const localLb = getLocalLeaderboard();
+
+                if (oldSid !== newSid) {
+                    const oldHist = Array.isArray(allHistory[oldSid]) ? allHistory[oldSid] : [];
+                    const targetHist = Array.isArray(allHistory[newSid]) ? allHistory[newSid] : [];
+                    allHistory[newSid] = [...oldHist, ...targetHist].slice(0, 50);
+                    delete allHistory[oldSid];
+                    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(allHistory));
+                    delete allProfiles[oldSid];
+                }
+
+                allProfiles[newSid] = {
+                    studentId: newSid,
+                    name: newNameRaw,
+                    displayName: finalDisplay,
+                    telegram: finalTg
+                };
+                localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(allProfiles));
+
+                // به‌روزرسانی جدول برترین‌های محلی
+                let bestToSync = 0;
+                let accToSync = "-";
+                const oldLbIdx = localLb.findIndex(x => String(x.studentId) === oldSid);
+                const newLbIdx = localLb.findIndex(x => String(x.studentId) === newSid);
+
+                if (oldSid !== newSid && oldLbIdx > -1) {
+                    const oldEntry = localLb[oldLbIdx];
+                    bestToSync = Number(oldEntry.bestScore || 0);
+                    accToSync = oldEntry.accuracy || "-";
+                    localLb.splice(oldLbIdx, 1);
+                    const updatedNewIdx = localLb.findIndex(x => String(x.studentId) === newSid);
+                    if (updatedNewIdx > -1) {
+                        bestToSync = Math.max(bestToSync, Number(localLb[updatedNewIdx].bestScore || 0));
+                        localLb[updatedNewIdx] = {
+                            ...localLb[updatedNewIdx],
+                            name: newNameRaw,
+                            displayName: finalDisplay,
+                            telegram: finalTg,
+                            bestScore: bestToSync
+                        };
+                    } else {
+                        localLb.push({
+                            studentId: newSid,
+                            name: newNameRaw,
+                            displayName: finalDisplay,
+                            telegram: finalTg,
+                            bestScore: bestToSync,
+                            accuracy: accToSync
+                        });
+                    }
+                } else if (newLbIdx > -1) {
+                    bestToSync = Number(localLb[newLbIdx].bestScore || 0);
+                    accToSync = localLb[newLbIdx].accuracy || "-";
+                    localLb[newLbIdx] = {
+                        ...localLb[newLbIdx],
+                        name: newNameRaw,
+                        displayName: finalDisplay,
+                        telegram: finalTg
+                    };
+                }
+                localLb.sort((a, b) => Number(b.bestScore || 0) - Number(a.bestScore || 0));
+                localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(localLb));
+
+                // به‌روزرسانی متغیر فعال بازیکن و فرم صفحه شروع
+                playerData = {
+                    studentId: newSid,
+                    name: newNameRaw,
+                    displayName: finalDisplay,
+                    telegram: finalTg
+                };
+                if (inputStudentIdEl) inputStudentIdEl.value = newSid;
+                if (inputNameEl) inputNameEl.value = newNameRaw;
+                if (inputDisplayNameEl) inputDisplayNameEl.value = newDisplayRaw;
+                if (inputTelegramEl) inputTelegramEl.value = newTgRaw;
+                lastCheckedSid = newSid;
+
+                // همگام‌سازی پروفایل جدید با گوگل شیت
+                if (GOOGLE_SHEET_URL) {
+                    await fetch(GOOGLE_SHEET_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "updateProfile",
+                            oldStudentId: oldSid,
+                            studentId: newSid,
+                            name: newNameRaw,
+                            displayName: finalDisplay,
+                            telegram: finalTg,
+                            bestScore: bestToSync,
+                            lastScore: bestToSync,
+                            accuracy: accToSync
+                        })
+                    }).catch(() => {});
+                }
+
+                playSfx("win");
+                showMsg("✓ اطلاعات پروفایل با موفقیت ذخیره و به‌روزرسانی شد.", false);
+                renderLeaderboardList("endLeaderboardList", localLb.slice(0, 10), newSid);
+                await renderPlayerHistoryBySid(newSid);
+                setTimeout(() => toggleProfileEditForm(false), 900);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "💾 ذخیره تغییرات";
+            }
         }
 
         function getAnalystRankBadge(correctPct, totalDecided) {
