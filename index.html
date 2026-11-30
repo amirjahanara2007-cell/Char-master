@@ -1172,6 +1172,32 @@
         let isProfileLocked = false;
         let lockedProfileData = null;
 
+        function setStartButtonUnlocked(autoVerified = false) {
+            telegramClicked = true;
+            document.getElementById("telegramBtnText").textContent = autoVerified
+                ? "✓ عضویت شما قبلاً در سیستم تایید شده است"
+                : "✓ عضویت در کانال تلگرام تایید شد";
+            telegramJoinBtnEl.classList.remove("border-sky-400", "text-sky-300");
+            telegramJoinBtnEl.classList.add("border-emerald-400", "text-emerald-300", "bg-emerald-500/15");
+
+            startGameBtnEl.classList.remove("bg-slate-800", "text-slate-400", "border-slate-700", "cursor-not-allowed");
+            startGameBtnEl.classList.add("bg-gradient-to-r", "from-emerald-400", "to-cyan-400", "text-slate-950", "shadow-[0_0_25px_rgba(0,255,136,0.4)]", "cursor-pointer");
+            startGameBtnEl.innerHTML = autoVerified
+                ? `<span>🚀 شروع چالش پیش‌بینی بازار</span>`
+                : `<span>🚀 ۲. شروع چالش پیش‌بینی بازار</span>`;
+        }
+
+        function resetStartButtonLock() {
+            telegramClicked = false;
+            document.getElementById("telegramBtnText").textContent = "۱. عضویت در کانال تلگرام انجمن";
+            telegramJoinBtnEl.classList.add("border-sky-400", "text-sky-300");
+            telegramJoinBtnEl.classList.remove("border-emerald-400", "text-emerald-300", "bg-emerald-500/15");
+
+            startGameBtnEl.classList.add("bg-slate-800", "text-slate-400", "border-slate-700", "cursor-not-allowed");
+            startGameBtnEl.classList.remove("bg-gradient-to-r", "from-emerald-400", "to-cyan-400", "text-slate-950", "shadow-[0_0_25px_rgba(0,255,136,0.4)]", "cursor-pointer");
+            startGameBtnEl.innerHTML = `<span>🔒 ابتدا عضو کانال تلگرام شوید</span>`;
+        }
+
         function unlockAndClearProfileFields(clearValues = false) {
             isProfileLocked = false;
             lockedProfileData = null;
@@ -1184,6 +1210,7 @@
             if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.add("hidden");
             nameInlineError.classList.add("hidden");
             inputNameEl.classList.remove("border-rose-500");
+            resetStartButtonLock();
         }
 
         function lockAndFillProfileFields(profile) {
@@ -1212,6 +1239,9 @@
             nameInlineError.classList.add("hidden");
             inputNameEl.classList.remove("border-rose-500");
             if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.remove("hidden");
+
+            // برداشتن قفل عضویت کانال انجمن برای کاربرانی که قبلاً در دیتابیس ثبت شده‌اند
+            setStartButtonUnlocked(true);
         }
 
         function checkNameField() {
@@ -1317,14 +1347,7 @@
 
         telegramJoinBtnEl.addEventListener("click", () => {
             playSfx("click");
-            telegramClicked = true;
-            document.getElementById("telegramBtnText").textContent = "✓ عضویت در کانال تلگرام تایید شد";
-            telegramJoinBtnEl.classList.remove("border-sky-400", "text-sky-300");
-            telegramJoinBtnEl.classList.add("border-emerald-400", "text-emerald-300", "bg-emerald-500/15");
-
-            startGameBtnEl.classList.remove("bg-slate-800", "text-slate-400", "border-slate-700", "cursor-not-allowed");
-            startGameBtnEl.classList.add("bg-gradient-to-r", "from-emerald-400", "to-cyan-400", "text-slate-950", "shadow-[0_0_25px_rgba(0,255,136,0.4)]", "cursor-pointer");
-            startGameBtnEl.innerHTML = `<span>🚀 ۲. شروع چالش پیش‌بینی بازار</span>`;
+            setStartButtonUnlocked(isProfileLocked);
         });
 
         startGameBtnEl.addEventListener("click", () => {
