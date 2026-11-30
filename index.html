@@ -336,7 +336,11 @@
                 </div>
             </div>
             <div id="lockedProfileNotice" class="hidden text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                <span>🔒 این شماره دانشجویی قبلاً ثبت شده و اطلاعات پروفایل آن قفل است.</span>
+                <span id="lockedProfileNoticeText">🔒 این شماره دانشجویی قبلاً ثبت شده و اطلاعات پروفایل آن قفل است.</span>
+                <button type="button" id="editProfileBtn" onclick="enableProfileEditing()"
+                    class="shrink-0 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer">
+                    ✏️ ویرایش مشخصات
+                </button>
             </div>
         </form>
 
@@ -1168,8 +1172,11 @@
         const telegramJoinBtnEl = document.getElementById("telegramJoinBtn");
         const startGameBtnEl = document.getElementById("startGameBtn");
         const lockedProfileNoticeEl = document.getElementById("lockedProfileNotice");
+        const lockedProfileNoticeTextEl = document.getElementById("lockedProfileNoticeText");
+        const editProfileBtnEl = document.getElementById("editProfileBtn");
         let lastCheckedSid = "";
         let isProfileLocked = false;
+        let isEditingExistingProfile = false;
         let lockedProfileData = null;
 
         function setStartButtonUnlocked(autoVerified = false) {
@@ -1200,6 +1207,7 @@
 
         function unlockAndClearProfileFields(clearValues = false) {
             isProfileLocked = false;
+            isEditingExistingProfile = false;
             lockedProfileData = null;
             [inputNameEl, inputDisplayNameEl, inputTelegramEl].forEach(el => {
                 if (el) {
@@ -1208,14 +1216,33 @@
                 }
             });
             if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.add("hidden");
+            if (editProfileBtnEl) editProfileBtnEl.classList.remove("hidden");
             nameInlineError.classList.add("hidden");
             inputNameEl.classList.remove("border-rose-500");
             resetStartButtonLock();
         }
 
+        function enableProfileEditing() {
+            if (!isProfileLocked) return;
+            playSfx("click");
+            isProfileLocked = false;
+            isEditingExistingProfile = true;
+            [inputNameEl, inputDisplayNameEl, inputTelegramEl].forEach(el => {
+                if (el) el.disabled = false;
+            });
+            if (lockedProfileNoticeTextEl) {
+                lockedProfileNoticeTextEl.textContent = "✏️ حالت ویرایش فعال شد؛ نام جدید در دیتابیس جایگزین می‌شود.";
+            }
+            if (editProfileBtnEl) {
+                editProfileBtnEl.classList.add("hidden");
+            }
+            inputNameEl.focus();
+        }
+
         function lockAndFillProfileFields(profile) {
             if (!profile) return;
             isProfileLocked = true;
+            isEditingExistingProfile = false;
             lockedProfileData = {
                 studentId: String(profile.studentId || ""),
                 name: String(profile.name || "").trim(),
@@ -1238,6 +1265,12 @@
 
             nameInlineError.classList.add("hidden");
             inputNameEl.classList.remove("border-rose-500");
+            if (lockedProfileNoticeTextEl) {
+                lockedProfileNoticeTextEl.textContent = "🔒 این شماره دانشجویی قبلاً ثبت شده و اطلاعات پروفایل آن قفل است.";
+            }
+            if (editProfileBtnEl) {
+                editProfileBtnEl.classList.remove("hidden");
+            }
             if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.remove("hidden");
 
             // برداشتن قفل عضویت کانال انجمن برای کاربرانی که قبلاً در دیتابیس ثبت شده‌اند
@@ -1274,7 +1307,7 @@
             }
             const autofillStatus = document.getElementById("idAutofillStatus");
 
-            if (normalized !== lastCheckedSid && isProfileLocked) {
+            if (normalized !== lastCheckedSid && (isProfileLocked || isEditingExistingProfile)) {
                 unlockAndClearProfileFields(true);
             }
 
@@ -1401,6 +1434,18 @@
             }
 
             saveLocalProfile(playerData);
+            if (isEditingExistingProfile) {
+                const localLb = getLocalLeaderboard();
+                const existingEntry = localLb.find(x => String(x.studentId) === rawSid);
+                if (existingEntry) {
+                    saveLocalLeaderboard({
+                        ...existingEntry,
+                        name: playerData.name,
+                        displayName: playerData.displayName,
+                        telegram: playerData.telegram
+                    });
+                }
+            }
             playSfx("play");
             startGame();
         });
