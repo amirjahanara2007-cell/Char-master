@@ -46,11 +46,11 @@
         body {
             background-color: #060913;
             background-image: 
-                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.08) 0%, transparent 40%),
-                linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.06) 0%, transparent 40%),
+                linear-gradient(rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
             color: #f8fafc;
             font-family: 'Vazirmatn', sans-serif;
             overflow-x: hidden;
@@ -147,11 +147,11 @@
             border-radius: 10px;
         }
 
-        /* باکس‌های شیشه‌ای نیمه‌شفاف برای دیده شدن پس‌زمینه تریدینگ */
+        /* باکس‌های شیشه‌ای نیمه‌شفاف */
         .neon-box {
-            background: rgba(13, 19, 36, 0.84);
-            border: 1px solid rgba(30, 41, 59, 0.85);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            background: rgba(13, 19, 36, 0.88);
+            border: 1px solid rgba(30, 41, 59, 0.9);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(10px);
         }
 
@@ -181,10 +181,9 @@
 </head>
 <body class="flex flex-col items-center justify-between p-2.5 sm:p-4 select-none relative">
 
-    <!-- لایه پس‌زمینه تریدینگ (کندل‌های سبز و قرمز + گاو سبز Bullish و خرس قرمز Bearish) -->
+    <!-- لایه پس‌زمینه تریدینگ کم‌رنگ -->
     <div id="traderBackdrop" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <!-- تیکر قیمت محو در پس‌زمینه -->
-        <div class="absolute top-14 left-0 right-0 opacity-[0.09] font-mono text-[11px] tracking-wider whitespace-nowrap overflow-hidden" dir="ltr">
+        <div class="absolute top-14 left-0 right-0 opacity-[0.06] font-mono text-[11px] tracking-wider whitespace-nowrap overflow-hidden" dir="ltr">
             <div class="bg-ticker-track gap-6">
                 <span class="text-emerald-400">BULLISH ▲ +4.82%</span>
                 <span class="text-rose-400">BEARISH ▼ -2.14%</span>
@@ -204,46 +203,7 @@
                 <span class="text-rose-400">RESISTANCE ▼</span>
             </div>
         </div>
-
-        <!-- بوم کندل‌استیک‌های زنده در پس‌زمینه -->
-        <canvas id="bgCandlesCanvas" class="w-full h-full opacity-35"></canvas>
-
-        <!-- نماد گرافیکی گاو سبز صعودی (BULLISH) در پس‌زمینه -->
-        <div class="absolute bottom-14 right-2 sm:right-6 opacity-[0.13] text-emerald-400 flex flex-col items-center select-none pointer-events-none">
-            <svg class="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-[0_0_24px_rgba(0,255,136,0.5)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- شاخ‌های گاو -->
-                <path d="M26 24 C14 28, 12 46, 30 52 C24 44, 24 34, 34 30 Z" fill="#00ff88"/>
-                <path d="M94 24 C106 28, 108 46, 90 52 C96 44, 96 34, 86 30 Z" fill="#00ff88"/>
-                <!-- سر و پوزه گاو -->
-                <path d="M35 42 L60 34 L85 42 L92 64 L76 92 L60 98 L44 92 L28 64 Z" stroke="#00ff88" stroke-width="3.5" fill="rgba(0,255,136,0.12)" stroke-linejoin="round"/>
-                <!-- چشم‌های تهاجمی صعودی -->
-                <polygon points="40,58 53,63 43,67" fill="#00ff88"/>
-                <polygon points="80,58 67,63 77,67" fill="#00ff88"/>
-                <!-- حلقه بینی -->
-                <circle cx="60" cy="88" r="8" stroke="#00ff88" stroke-width="3" fill="none"/>
-                <circle cx="53" cy="80" r="2.5" fill="#00ff88"/>
-                <circle cx="67" cy="80" r="2.5" fill="#00ff88"/>
-            </svg>
-            <span class="font-mono font-black text-xl sm:text-2xl tracking-[0.25em] -mt-3 text-emerald-400" dir="ltr">BULLISH ▲</span>
-        </div>
-
-        <!-- نماد گرافیکی خرس قرمز نزولی (BEARISH) در پس‌زمینه -->
-        <div class="absolute top-20 left-2 sm:left-6 opacity-[0.13] text-rose-500 flex flex-col items-center select-none pointer-events-none">
-            <svg class="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-[0_0_24px_rgba(255,42,95,0.5)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- گوش‌های خرس -->
-                <circle cx="32" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
-                <circle cx="88" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
-                <!-- سر خرس -->
-                <path d="M32 44 C32 30, 88 30, 88 44 L94 68 L78 92 L60 98 L42 92 L26 68 Z" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.12)" stroke-linejoin="round"/>
-                <!-- چشم‌های خشمگین نزولی -->
-                <polygon points="41,56 53,62 42,65" fill="#ff2a5f"/>
-                <polygon points="79,56 67,62 78,65" fill="#ff2a5f"/>
-                <!-- پوزه و دندان‌ها -->
-                <polygon points="52,72 68,72 60,81" fill="#ff2a5f"/>
-                <path d="M46 86 L53 82 L60 87 L67 82 L74 86" stroke="#ff2a5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="font-mono font-black text-xl sm:text-2xl tracking-[0.25em] -mt-3 text-rose-500" dir="ltr">▼ BEARISH</span>
-        </div>
+        <canvas id="bgCandlesCanvas" class="w-full h-full opacity-20"></canvas>
     </div>
 
     <!-- هدر ثابت بالای صفحه شامل لوگو، دکمه صدا و برترین‌ها -->
@@ -281,14 +241,37 @@
     <!-- ========================================== -->
     <!-- بخش ۱: صفحه شروع و ثبت‌نام (Start Screen)  -->
     <!-- ========================================== -->
-    <main id="startScreen" class="relative z-10 w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 my-auto">
+    <main id="startScreen" class="relative z-10 w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 my-auto overflow-hidden">
+        <!-- نمادهای کم‌رنگ BULLISH و BEARISH داخل کادر اصلی برای نمایش کامل در موبایل -->
+        <div class="pointer-events-none select-none absolute -bottom-3 -right-2 opacity-[0.07] text-emerald-400 flex flex-col items-center z-0" aria-hidden="true">
+            <svg class="w-28 h-28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 24 C14 28, 12 46, 30 52 C24 44, 24 34, 34 30 Z" fill="#00ff88"/>
+                <path d="M94 24 C106 28, 108 46, 90 52 C96 44, 96 34, 86 30 Z" fill="#00ff88"/>
+                <path d="M35 42 L60 34 L85 42 L92 64 L76 92 L60 98 L44 92 L28 64 Z" stroke="#00ff88" stroke-width="3.5" fill="rgba(0,255,136,0.12)" stroke-linejoin="round"/>
+                <polygon points="40,58 53,63 43,67" fill="#00ff88"/>
+                <polygon points="80,58 67,63 77,67" fill="#00ff88"/>
+                <circle cx="60" cy="88" r="8" stroke="#00ff88" stroke-width="3" fill="none"/>
+            </svg>
+            <span class="font-mono font-black text-xs tracking-[0.2em] -mt-2" dir="ltr">BULLISH ▲</span>
+        </div>
+        <div class="pointer-events-none select-none absolute -top-2 -left-2 opacity-[0.07] text-rose-500 flex flex-col items-center z-0" aria-hidden="true">
+            <svg class="w-28 h-28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
+                <circle cx="88" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
+                <path d="M32 44 C32 30, 88 30, 88 44 L94 68 L78 92 L60 98 L42 92 L26 68 Z" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.12)" stroke-linejoin="round"/>
+                <polygon points="41,56 53,62 42,65" fill="#ff2a5f"/>
+                <polygon points="79,56 67,62 78,65" fill="#ff2a5f"/>
+                <polygon points="52,72 68,72 60,81" fill="#ff2a5f"/>
+            </svg>
+            <span class="font-mono font-black text-xs tracking-[0.2em] -mt-2" dir="ltr">▼ BEARISH</span>
+        </div>
+
         <!-- باکس قوانین سریع بازی + آیکون تعاملی راهنمای کامل بازی -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+        <div class="relative z-10 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
             <div class="flex items-center justify-between mb-2 gap-2">
                 <span class="text-xs font-bold text-cyan-400">⚡ قوانین چالش ۲۰ کندل آینده:</span>
                 <div class="flex items-center gap-1.5">
                     <span class="text-[10px] font-mono bg-slate-800 px-2 py-0.5 rounded-md text-slate-300">50s</span>
-                    <!-- آیکون علامت سؤال با نمایش عبارت «راهنمای کامل بازی» هنگام هاور و باز کردن راهنما با کلیک/تاچ -->
                     <div class="relative group">
                         <button type="button" onclick="openGuideModal()" aria-label="راهنمای کامل بازی"
                             class="w-7 h-7 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border border-cyan-400/60 font-black text-sm flex items-center justify-center shadow-[0_0_12px_rgba(0,229,255,0.35)] transition cursor-pointer">
@@ -320,7 +303,7 @@
         </div>
 
         <!-- فرم اطلاعات شرکت‌کننده -->
-        <form id="playerForm" class="flex flex-col gap-2.5" onsubmit="return false;">
+        <form id="playerForm" class="relative z-10 flex flex-col gap-2.5" onsubmit="return false;">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1 mr-1">نام و نام خانوادگی (محرمانه/فارسی) <span class="text-rose-400">*</span></label>
@@ -350,10 +333,10 @@
         </form>
 
         <!-- پیام خطای فرم -->
-        <div id="formError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-xl px-3 py-2 text-center font-bold"></div>
+        <div id="formError" class="relative z-10 hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-xl px-3 py-2 text-center font-bold"></div>
 
         <!-- دکمه‌های قیف عضویت در کانال و شروع بازی -->
-        <div class="flex flex-col gap-2 mt-1">
+        <div class="relative z-10 flex flex-col gap-2 mt-1">
             <a id="telegramJoinBtn" href="https://t.me/FMAISAIUST" target="_blank" rel="noopener noreferrer"
                 class="w-full py-3 px-4 rounded-2xl bg-sky-500/15 border border-sky-400 text-sky-300 hover:bg-sky-500/25 font-bold text-sm flex items-center justify-center gap-2 transition shadow-[0_0_15px_rgba(56,189,248,0.2)]">
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
@@ -375,26 +358,22 @@
         <!-- نوار وضعیت بالای چارت: امتیاز، تایمر و استریک -->
         <div id="gameHud" class="neon-box rounded-2xl p-2.5 shrink-0 transition-all duration-300">
             <div class="flex items-center justify-between mb-1.5">
-                <!-- امتیاز -->
                 <div class="flex flex-col">
                     <span class="text-[10px] text-slate-400">امتیاز کل</span>
                     <span id="scoreDisplay" class="text-lg sm:text-xl font-mono font-extrabold text-emerald-400 leading-none mt-0.5">0</span>
                 </div>
 
-                <!-- نشانگر Fever Mode / Streak -->
                 <div id="streakBadge" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-all">
                     <span>🔥 زنجیره:</span>
                     <span id="streakCount" class="font-mono">0</span>
                 </div>
 
-                <!-- تایمر -->
                 <div class="flex flex-col items-end">
                     <span id="timerLabel" class="text-[10px] text-slate-400">زمان باقی‌مانده</span>
                     <span id="timerDisplay" class="text-lg sm:text-xl font-mono font-extrabold text-cyan-400 leading-none mt-0.5" dir="ltr">50.0s</span>
                 </div>
             </div>
 
-            <!-- نوار پیشرفت زمان -->
             <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
                 <div id="timerBar" class="h-full bg-gradient-to-l from-cyan-400 to-emerald-400 transition-all duration-100" style="width: 100%;"></div>
             </div>
@@ -403,7 +382,7 @@
         <!-- باکس نمودار تعاملی -->
         <div id="chartCard" class="neon-box rounded-3xl p-2.5 flex-1 min-h-0 flex flex-col justify-between relative overflow-hidden">
             <!-- نوار بالای چارت: شماره سؤال و افشای نام دارایی -->
-            <div class="flex items-center justify-between gap-2 mb-1.5 px-1 shrink-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5 px-1 shrink-0 relative z-10">
                 <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
                     <span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 font-mono text-cyan-300">#<span id="chartNumberDisplay">1</span></span>
                     <span id="assetMysteryBadge" class="text-slate-400">نمودار ناشناس (۲۰ کندل گذشته + حجم)</span>
@@ -415,9 +394,27 @@
                 </div>
             </div>
 
-            <!-- بوم رسم نمودار (Canvas) + پرده آماده‌باش Play -->
-            <div id="canvasWrapper" class="w-full flex-1 min-h-[140px] relative rounded-2xl bg-[#070b15] border border-slate-800/80 overflow-hidden">
-                <canvas id="chartCanvas" class="w-full h-full block chart-blurred"></canvas>
+            <!-- بوم رسم نمودار (Canvas) + نمادهای Bullish/Bearish + پرده آماده‌باش Play -->
+            <div id="canvasWrapper" class="w-full flex-1 min-h-[160px] relative rounded-2xl bg-[#070b15] border border-slate-800/80 overflow-hidden">
+                <!-- نمادهای کم‌رنگ BULLISH و BEARISH داخل کادر چارت برای دیده شدن کامل در صفحه گوشی -->
+                <div class="pointer-events-none select-none absolute bottom-8 right-12 opacity-[0.08] text-emerald-400 flex flex-col items-center z-0" aria-hidden="true">
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M26 24 C14 28, 12 46, 30 52 C24 44, 24 34, 34 30 Z" fill="#00ff88"/>
+                        <path d="M94 24 C106 28, 108 46, 90 52 C96 44, 96 34, 86 30 Z" fill="#00ff88"/>
+                        <path d="M35 42 L60 34 L85 42 L92 64 L76 92 L60 98 L44 92 L28 64 Z" stroke="#00ff88" stroke-width="3.5" fill="rgba(0,255,136,0.12)" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="font-mono font-black text-[10px] tracking-[0.2em] -mt-2" dir="ltr">BULLISH ▲</span>
+                </div>
+                <div class="pointer-events-none select-none absolute top-2 left-2 opacity-[0.08] text-rose-500 flex flex-col items-center z-0" aria-hidden="true">
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
+                        <circle cx="88" cy="36" r="11" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.14)"/>
+                        <path d="M32 44 C32 30, 88 30, 88 44 L94 68 L78 92 L60 98 L42 92 L26 68 Z" stroke="#ff2a5f" stroke-width="3.5" fill="rgba(255,42,95,0.12)" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="font-mono font-black text-[10px] tracking-[0.2em] -mt-2" dir="ltr">▼ BEARISH</span>
+                </div>
+
+                <canvas id="chartCanvas" class="relative z-10 w-full h-full block chart-blurred"></canvas>
                 
                 <!-- پرده آماده‌باش قبل از استارت بازی (Play Overlay) -->
                 <div id="readyPlayOverlay" class="absolute inset-0 z-30 bg-slate-950/55 backdrop-blur-[3px] flex flex-col items-center justify-center p-4 text-center">
@@ -437,8 +434,7 @@
             </div>
 
             <!-- باکس نتیجه کامل پس از ثبت پاسخ -->
-            <div id="revealFooter" class="hidden mt-2 pt-2 border-t border-slate-800 flex-col gap-2 shrink-0">
-                <!-- ردیف وضعیت درست/اشتباه و امتیاز/زمان کسب شده -->
+            <div id="revealFooter" class="hidden mt-2 pt-2 border-t border-slate-800 flex-col gap-2 shrink-0 relative z-10">
                 <div id="resultBanner" class="rounded-2xl p-2 border flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="resultIcon" class="text-lg shrink-0">✅</span>
@@ -453,7 +449,6 @@
                     </div>
                 </div>
 
-                <!-- ردیف درصد تغییر واقعی و دکمه چارت بعدی با تایمر ۴.۵ ثانیه‌ای -->
                 <div class="flex items-center gap-2">
                     <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 shrink-0">
                         <div class="text-[9px] text-slate-400">تغییر ۲۰ کندل:</div>
@@ -470,21 +465,29 @@
             </div>
         </div>
 
-        <!-- دکمه‌های سه‌گانه پیش‌بینی -->
-        <div id="actionButtons" class="grid grid-cols-3 gap-2 shrink-0 pb-0.5">
-            <button onclick="submitGuess('UP')" class="btn-neon-green rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                <span class="text-base sm:text-lg font-black">▲ افزایش</span>
-                <span class="text-[10px] font-mono opacity-85" dir="ltr">&gt; +0.11%</span>
-            </button>
+        <!-- دکمه‌های سه‌گانه پیش‌بینی + دکمه رد کردن چارت مبهم (-2.0s بدون آسیب به زنجیره) -->
+        <div id="actionButtons" class="flex flex-col gap-1.5 shrink-0 pb-0.5">
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="submitGuess('UP')" class="btn-neon-green rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <span class="text-base sm:text-lg font-black">▲ افزایش</span>
+                    <span class="text-[10px] font-mono opacity-85" dir="ltr">&gt; +0.11%</span>
+                </button>
 
-            <button onclick="submitGuess('FLAT')" class="btn-neon-amber rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                <span class="text-base sm:text-lg font-black">■ ثابت</span>
-                <span class="text-[10px] font-mono opacity-85" dir="ltr">-0.11% ~ +0.11%</span>
-            </button>
+                <button onclick="submitGuess('FLAT')" class="btn-neon-amber rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <span class="text-base sm:text-lg font-black">■ ثابت</span>
+                    <span class="text-[10px] font-mono opacity-85" dir="ltr">-0.11% ~ +0.11%</span>
+                </button>
 
-            <button onclick="submitGuess('DOWN')" class="btn-neon-red rounded-2xl py-2.5 sm:py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                <span class="text-base sm:text-lg font-black">▼ کاهش</span>
-                <span class="text-[10px] font-mono opacity-85" dir="ltr">&lt; -0.11%</span>
+                <button onclick="submitGuess('DOWN')" class="btn-neon-red rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <span class="text-base sm:text-lg font-black">▼ کاهش</span>
+                    <span class="text-[10px] font-mono opacity-85" dir="ltr">&lt; -0.11%</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="skipChart()"
+                class="w-full py-1.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-slate-300 hover:text-cyan-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-98 cursor-pointer">
+                <span>⏭ رد کردن این چارت (حفظ زنجیره 🔥)</span>
+                <span class="font-mono text-rose-400 font-extrabold" dir="ltr">-2.0s</span>
             </button>
         </div>
     </section>
@@ -492,8 +495,8 @@
     <!-- ========================================== -->
     <!-- بخش ۳: صفحه پایان بازی و جدول ۱۰ نفر برتر   -->
     <!-- ========================================== -->
-    <section id="gameOverScreen" class="relative z-10 hidden w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex-col gap-3.5 my-auto">
-        <div class="text-center">
+    <section id="gameOverScreen" class="relative z-10 hidden w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex-col gap-3.5 my-auto overflow-hidden">
+        <div class="text-center relative z-10">
             <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold mb-1">پایان زمان چالش!</span>
             <div class="text-3xl sm:text-4xl font-mono font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(0,255,136,0.4)]" id="finalScoreText">0</div>
             <div class="flex items-center justify-center gap-4 mt-2 text-xs text-slate-300">
@@ -504,7 +507,7 @@
         </div>
 
         <!-- جدول ۱۰ نفر برتر -->
-        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 relative z-10">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-black text-amber-400 flex items-center gap-1.5">🏆 جدول ۱۰ نفر برتر</span>
                 <span id="dbStatusBadge" class="text-[10px] font-mono text-emerald-400">● LIVE</span>
@@ -515,7 +518,7 @@
         </div>
 
         <button onclick="restartGame()"
-            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
+            class="relative z-10 w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
             <span>🔄 بازی مجدد و ارتقای رکورد</span>
         </button>
     </section>
@@ -562,10 +565,11 @@
                 </div>
 
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-                    <div class="font-black text-amber-400 mb-1">🔥 ۳. حالت تب طلایی (x2 Fever) و زمان</div>
+                    <div class="font-black text-amber-400 mb-1">🔥 ۳. حالت تب طلایی (x2 Fever)، زمان و رد کردن چارت</div>
                     <ul class="space-y-1 text-[11px]">
                         <li>• با <span class="text-amber-300 font-bold">۳ پاسخ درست متوالی</span>، حالت Fever فعال می‌شود و تمام امتیازهای بعدی <span class="text-amber-400 font-black">۲ برابر</span> محاسبه می‌شوند!</li>
                         <li>• هر پاسخ درست <span class="text-cyan-400 font-mono font-bold">+4.0s</span> به زمان شما اضافه می‌کند و هر پاسخ غلط <span class="text-rose-400 font-mono font-bold">-5.0s</span> از زمان شما کم می‌کند.</li>
+                        <li>• با دکمه <span class="text-cyan-300 font-bold">⏭ رد کردن چارت</span> می‌توانید چارت‌های مبهم را با کسر <span class="text-rose-400 font-mono font-bold">-2.0s</span> رد کنید بدون اینکه زنجیره (Streak) شما قطع شود.</li>
                     </ul>
                 </div>
             </div>
@@ -616,6 +620,14 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
                     osc.start(now);
                     osc.stop(now + 0.06);
+                } else if (type === "skip") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(460, now);
+                    osc.frequency.linearRampToValueAtTime(340, now + 0.11);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
                 } else if (type === "play") {
                     osc.type = "triangle";
                     osc.frequency.setValueAtTime(440, now);
@@ -667,17 +679,13 @@
                     osc.start(now);
                     osc.stop(now + 0.55);
                 }
-            } catch (e) {
-                // نادیده گرفتن خطاهای صوتی در مرورگرهای محدود
-            }
+            } catch (e) {}
         }
 
         function toggleSound() {
             isSoundMuted = !isSoundMuted;
             const btn = document.getElementById("soundToggleBtn");
-            if (btn) {
-                btn.textContent = isSoundMuted ? "🔇" : "🔊";
-            }
+            if (btn) btn.textContent = isSoundMuted ? "🔇" : "🔊";
             if (!isSoundMuted) playSfx("click");
         }
 
@@ -695,11 +703,10 @@
 
         // =========================================================================
         // 2. دیتابیس کندل‌استیک‌های واقعی استخراج‌شده از PAXGUSDT-trades-2026-10.txt
-        //    (تجمیع معاملات واقعی با تایم‌فریم ۱۵ دقیقه‌ای + حجم واقعی معاملات)
         // =========================================================================
         const PAXG_REAL_SERIES = {
             assetName: "PAXG / USDT (دیتای واقعی معاملات)",
-            period: "اکتبر ۲۰۲۶ • تایم‌فریم 15m (تیک‌دیتای واقعی)",
+            period: "اکتبر ۲۰۲۶ • تایم‌فریم 15m",
             candles: [
                 { o: 4165.09, h: 4165.09, l: 4160.34, c: 4160.36, v: 6.3204 },
                 { o: 4160.36, h: 4161.28, l: 4159.67, c: 4161.27, v: 4.1859 },
@@ -950,10 +957,9 @@
             ]
         };
 
-        // تولید خودکار و نامحدود سؤالات غیرتکراری (۲۰ کندل گذشته + ۲۰ کندل آینده) از سری واقعی PAXG
-        // آستانه بهینه محاسبه‌شده روی این دیتابیس: 0.11% (توزیع متعادل ~33% برای هر حالت)
+        // آستانه بهینه محاسبه‌شده روی دیتابیس برای توزیع نرمال (~33.3% برای هر حالت)
         const THRESHOLD_PCT = 0.11;
-        // حاشیه امن (Dead-Zone) اطراف مرز ±0.11% برای حذف موارد لبه‌مرزی و مبهم
+        // حاشیه امن (Dead-Zone) اطراف مرز ±0.11% برای حذف موارد لبه‌مرزی
         const EDGE_BUFFER_PCT = 0.035;
 
         function buildDynamicChartDeck() {
@@ -974,7 +980,7 @@
                 const pct = ((endClose - startClose) / startClose) * 100;
                 const absPct = Math.abs(pct);
 
-                // حذف پنجره‌های لبه‌مرزی که خیلی نزدیک به خط ±0.11% هستند (بین 0.075% تا 0.145%)
+                // حذف پنجره‌های لبه‌مرزی
                 if (Math.abs(absPct - THRESHOLD_PCT) < EDGE_BUFFER_PCT) {
                     continue;
                 }
@@ -1005,7 +1011,6 @@
             const sFlat = shuffle(flatPool);
             const sDown = shuffle(downPool);
 
-            // بالانس کردن دقیق دسته‌کارت‌ها با سهم برابر (~33.3% برای هر دسته)
             const balancedCount = Math.min(sUp.length, sFlat.length, sDown.length);
             const deck = [];
             for (let idx = 0; idx < balancedCount; idx++) {
@@ -1135,15 +1140,11 @@
         telegramJoinBtnEl.addEventListener("pointerdown", unlockStartButtonUI);
 
         document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && telegramClicked) {
-                unlockStartButtonUI();
-            }
+            if (!document.hidden && telegramClicked) unlockStartButtonUI();
         });
 
         window.addEventListener("focus", () => {
-            if (telegramClicked) {
-                unlockStartButtonUI();
-            }
+            if (telegramClicked) unlockStartButtonUI();
         });
 
         function attemptStartGame() {
@@ -1196,7 +1197,7 @@
         startGameBtnEl.addEventListener("click", attemptStartGame);
 
         // =========================================================================
-        // 5. شروع و جریان اصلی بازی (با پرده آماده‌باش Play روی چارت تار)
+        // 5. شروع و جریان اصلی بازی
         // =========================================================================
         function startGame() {
             playSfx("click");
@@ -1220,7 +1221,6 @@
             gameScreen.classList.remove("hidden");
             gameScreen.classList.add("flex");
 
-            // فعال‌سازی حالت تار و دکمه Play قبل از استارت تایمر
             const canvasEl = document.getElementById("chartCanvas");
             canvasEl.classList.remove("chart-sharp");
             canvasEl.classList.add("chart-blurred");
@@ -1330,6 +1330,23 @@
             drawCandlestickChart(chart.history, null);
         }
 
+        // دکمه رد کردن چارت مبهم: ۲ ثانیه از زمان کم می‌کند اما زنجیره (Streak) حفظ می‌شود
+        function skipChart() {
+            if (isAnswered || isWaitingForPlay) return;
+            playSfx("skip");
+            timeLeft = Math.max(0, +(timeLeft - 2.0).toFixed(1));
+            updateHudUI();
+            spawnFloatingFeedback("⏭ رد شد | -2.0s (زنجیره حفظ شد)", true);
+
+            if (timeLeft <= 0) {
+                endGame();
+                return;
+            }
+
+            currentChartIndex++;
+            loadCurrentChart(false);
+        }
+
         function submitGuess(guess) {
             if (isAnswered || isWaitingForPlay) return;
             isAnswered = true;
@@ -1376,7 +1393,6 @@
             updateHudUI();
             drawCandlestickChart(chart.history, chart.future);
 
-            // افشای نام دارایی و نتیجه
             document.getElementById("assetMysteryBadge").classList.add("hidden");
             const revealBadge = document.getElementById("assetRevealBadge");
             revealBadge.classList.remove("hidden");
@@ -1473,14 +1489,14 @@
         }
 
         // =========================================================================
-        // 6. رسم کندل‌استیک‌ها + نمودار Volume + محور قیمت و خطوط ±3% روی Canvas
+        // 6. رسم کندل‌استیک‌ها + نمودار Volume + بافت شطرنجی و خطوط ±0.11%
         // =========================================================================
         function drawCandlestickChart(history, future) {
             const canvas = document.getElementById("chartCanvas");
             const wrapper = document.getElementById("canvasWrapper");
             const dpr = window.devicePixelRatio || 1;
-            const width = wrapper.clientWidth || 340;
-            const height = wrapper.clientHeight || 220;
+            const width = Math.max(280, wrapper.clientWidth || 340);
+            const height = Math.max(160, wrapper.clientHeight || 220);
 
             canvas.width = width * dpr;
             canvas.height = height * dpr;
@@ -1513,7 +1529,7 @@
             maxVol = maxVol || 1;
 
             const padLeft = 8;
-            const padRight = 56; // فضای محور قیمت در سمت راست چارت
+            const padRight = 56;
             const padTop = 14;
             const padBottom = 10;
             const volZoneH = Math.max(26, (height - padTop - padBottom) * 0.22);
@@ -1523,14 +1539,20 @@
             const volTopY = padTop + plotH + gapZoneH;
             const volBottomY = height - padBottom;
 
-            // شبکه افقی پس‌زمینه چارت
+            // شبکه شطرنجی (افقی و عمودی) پس‌زمینه چارت
             ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
             ctx.lineWidth = 1;
-            for (let g = 1; g <= 4; g++) {
-                const gy = padTop + (plotH / 5) * g;
+            for (let g = 1; g <= 5; g++) {
+                const gy = padTop + (plotH / 6) * g;
                 ctx.beginPath();
                 ctx.moveTo(padLeft, gy);
                 ctx.lineTo(width - padRight, gy);
+                ctx.stroke();
+            }
+            for (let gx = padLeft + 24; gx < width - padRight; gx += 24) {
+                ctx.beginPath();
+                ctx.moveTo(gx, padTop);
+                ctx.lineTo(gx, volBottomY);
                 ctx.stroke();
             }
 
@@ -1557,7 +1579,6 @@
             ctx.lineTo(width - padRight, volBottomY);
             ctx.stroke();
 
-            // نمایش چند تراز قیمتی روی محور راست
             ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
             ctx.font = "600 9px JetBrains Mono, monospace";
             ctx.textAlign = "left";
@@ -1577,7 +1598,7 @@
             ctx.stroke();
             ctx.restore();
 
-            // رسم سه خط راهنمای افقی (+0.11% سبز، قیمت فعلی آبی، -0.11% قرمز)
+            // سه خط راهنمای افقی (+0.11% سبز، قیمت فعلی آبی، -0.11% قرمز)
             const guideLevels = [
                 { price: upperThresholdPrice, color: "#00ff88", tag: `+${THRESHOLD_PCT}%`, bg: "rgba(0, 255, 136, 0.16)" },
                 { price: refPrice,            color: "#38bdf8", tag: "0%",    bg: "rgba(56, 189, 248, 0.16)" },
@@ -1597,7 +1618,6 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // برچسب عدد قیمت روی محور سمت راست
                 const labelX = width - padRight + 3;
                 ctx.fillStyle = lvl.bg;
                 ctx.fillRect(labelX, ly - 7, padRight - 5, 14);
@@ -1614,7 +1634,7 @@
                 ctx.fillText("؟ ۲۰ کندل آینده", splitX + (width - padRight - splitX) / 2, padTop + plotH * 0.22);
             }
 
-            // رسم کندل‌ها و میله‌های حجم معاملات (Volume Bars)
+            // رسم کندل‌ها و میله‌های حجم معاملات
             allCandles.forEach((c, idx) => {
                 const isFuture = idx >= history.length;
                 const centerX = padLeft + idx * stepX + stepX / 2;
@@ -1627,7 +1647,6 @@
                 const color = isBull ? "#00ff88" : "#ff2a5f";
                 ctx.globalAlpha = isFuture ? 1 : 0.92;
 
-                // شدو (Wick)
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
@@ -1635,13 +1654,11 @@
                 ctx.lineTo(centerX, yLow);
                 ctx.stroke();
 
-                // بدنه کندل (Body)
                 const bodyTop = Math.min(yOpen, yClose);
                 const bodyH = Math.max(2, Math.abs(yClose - yOpen));
                 ctx.fillStyle = color;
                 ctx.fillRect(centerX - candleW / 2, bodyTop, candleW, bodyH);
 
-                // میله حجم معاملات (Volume Bar) در ۲۰٪ پایینی
                 const volRatio = Math.min(1, (c.v || 0) / maxVol);
                 const barH = Math.max(2, volRatio * (volBottomY - volTopY - 2));
                 ctx.globalAlpha = isFuture ? 0.55 : 0.45;
@@ -1668,10 +1685,7 @@
             const list = getLocalLeaderboard();
             const idx = list.findIndex(item => String(item.studentId) === String(entry.studentId));
             if (idx > -1) {
-                // شناسایی منحصراً با شماره دانشجویی و حفظ نام و نام خانوادگی قبلی ثبت‌شده
-                if (entry.displayName) {
-                    list[idx].displayName = entry.displayName;
-                }
+                if (entry.displayName) list[idx].displayName = entry.displayName;
                 if (entry.bestScore >= list[idx].bestScore) {
                     list[idx].bestScore = entry.bestScore;
                     list[idx].accuracy = entry.accuracy;
@@ -1688,19 +1702,14 @@
             if (!GOOGLE_SHEET_URL) return null;
             try {
                 const cacheBuster = (GOOGLE_SHEET_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
-                const res = await fetch(GOOGLE_SHEET_URL + cacheBuster, {
-                    method: "GET",
-                    redirect: "follow"
-                });
+                const res = await fetch(GOOGLE_SHEET_URL + cacheBuster, { method: "GET", redirect: "follow" });
                 const text = await res.text();
                 const data = JSON.parse(text);
                 if (Array.isArray(data)) {
                     data.sort((a, b) => Number(b.bestScore || 0) - Number(a.bestScore || 0));
                     return data;
                 }
-            } catch (e) {
-                console.warn("Google Sheet fetch error:", e);
-            }
+            } catch (e) {}
             return null;
         }
 
@@ -1736,7 +1745,6 @@
 
             renderLeaderboardList("endLeaderboardList", localList.slice(0, 10), playerData.studentId);
 
-            // ارسال به Google Sheets و دریافت لیست ۱۰ نفر برتر سراسری
             if (GOOGLE_SHEET_URL) {
                 const statusBadge = document.getElementById("dbStatusBadge");
                 statusBadge.textContent = "⏳ در حال همگام‌سازی...";
@@ -1758,7 +1766,6 @@
                         })
                     });
 
-                    // مکث کوتاه برای ثبت نهایی در شیت و سپس دریافت لیست تازه
                     await new Promise(r => setTimeout(r, 900));
                     const cloudList = await fetchCloudLeaderboard();
                     if (cloudList && cloudList.length > 0) {
@@ -1872,7 +1879,7 @@
                         c.x = rightmost + 26;
                     }
                     const isBull = c.close < c.open;
-                    const color = isBull ? "rgba(0, 255, 136, 0.35)" : "rgba(255, 42, 95, 0.35)";
+                    const color = isBull ? "rgba(0, 255, 136, 0.28)" : "rgba(255, 42, 95, 0.28)";
                     ctx.strokeStyle = color;
                     ctx.fillStyle = color;
                     ctx.lineWidth = 1.2;
