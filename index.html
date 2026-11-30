@@ -231,6 +231,10 @@
             <button id="soundToggleBtn" onclick="toggleSound()" title="قطع/وصل صدای بازی" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 flex items-center justify-center text-sm transition cursor-pointer">
                 🔊
             </button>
+            <button id="headerMyHistoryBtn" onclick="openMyHistoryModal()" title="مشاهده سوابق و رکوردهای من" class="hidden bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold items-center gap-1 transition cursor-pointer">
+                <span>📜</span>
+                <span class="hidden sm:inline">سوابق من</span>
+            </button>
             <button onclick="openLeaderboardModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
                 <span>🏆</span>
                 <span class="hidden sm:inline">برترین‌ها</span>
@@ -304,31 +308,35 @@
 
         <!-- فرم اطلاعات شرکت‌کننده -->
         <form id="playerForm" class="relative z-10 flex flex-col gap-2.5" onsubmit="return false;">
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">شماره دانشجویی (دقیقاً ۹ رقم) <span class="text-rose-400">*</span></label>
+                    <input type="text" id="inputStudentId" required inputmode="numeric" maxlength="9" placeholder="401123456" autocomplete="off"
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left" dir="ltr">
+                    <p id="idInlineError" class="hidden text-[11px] text-rose-400 mt-1 mr-1 font-semibold"></p>
+                    <p id="idAutofillStatus" class="hidden text-[10px] text-emerald-400 mt-1 mr-1 font-semibold"></p>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">آیدی تلگرام (اختیاری)</label>
+                    <input type="text" id="inputTelegram" placeholder="@username"
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left disabled:opacity-65 disabled:cursor-not-allowed disabled:bg-slate-900" dir="ltr">
+                </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1 mr-1">نام و نام خانوادگی (محرمانه/فارسی) <span class="text-rose-400">*</span></label>
                     <input type="text" id="inputName" required placeholder="مثلاً: علی محمدی"
-                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition disabled:opacity-65 disabled:cursor-not-allowed disabled:bg-slate-900">
                     <p id="nameInlineError" class="hidden text-[11px] text-rose-400 mt-1 mr-1 font-semibold"></p>
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1 mr-1">نام نمایشی در جدول (اختیاری)</label>
                     <input type="text" id="inputDisplayName" maxlength="24" placeholder="مثلاً: گرگ وال‌استریت"
-                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition disabled:opacity-65 disabled:cursor-not-allowed disabled:bg-slate-900">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">شماره دانشجویی (دقیقاً ۹ رقم) <span class="text-rose-400">*</span></label>
-                    <input type="text" id="inputStudentId" required inputmode="numeric" placeholder="401123456" autocomplete="off"
-                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left" dir="ltr">
-                    <p id="idInlineError" class="hidden text-[11px] text-rose-400 mt-1 mr-1 font-semibold"></p>
-                </div>
-                <div>
-                    <label class="block text-[11px] text-slate-400 mb-1 mr-1">آیدی تلگرام (اختیاری)</label>
-                    <input type="text" id="inputTelegram" placeholder="@username"
-                        class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white outline-none transition text-left" dir="ltr">
-                </div>
+            <div id="lockedProfileNotice" class="hidden text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <span>🔒 این شماره دانشجویی قبلاً ثبت شده و اطلاعات پروفایل آن قفل است.</span>
             </div>
         </form>
 
@@ -465,27 +473,33 @@
             </div>
         </div>
 
-        <!-- دکمه‌های سه‌گانه پیش‌بینی + دکمه رد کردن چارت مبهم (-2.0s بدون آسیب به زنجیره) -->
-        <div id="actionButtons" class="flex flex-col gap-1.5 shrink-0 pb-0.5">
+        <!-- دکمه‌های پیش‌بینی (افزایش، ثابت، کاهش + دکمه رد کردن چارت) -->
+        <div id="predictionControls" class="shrink-0 flex flex-col gap-1.5">
             <div class="grid grid-cols-3 gap-2">
-                <button onclick="submitGuess('UP')" class="btn-neon-green rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                    <span class="text-base sm:text-lg font-black">▲ افزایش</span>
+                <button type="button" id="btnUp" onclick="submitPrediction('UP')"
+                    class="btn-neon-green rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <span class="text-base sm:text-lg leading-none">▲</span>
+                    <span class="text-xs sm:text-sm font-black">افزایش</span>
                     <span class="text-[10px] font-mono opacity-85" dir="ltr">&gt; +0.11%</span>
                 </button>
 
-                <button onclick="submitGuess('FLAT')" class="btn-neon-amber rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                    <span class="text-base sm:text-lg font-black">■ ثابت</span>
-                    <span class="text-[10px] font-mono opacity-85" dir="ltr">-0.11% ~ +0.11%</span>
+                <button type="button" id="btnFlat" onclick="submitPrediction('FLAT')"
+                    class="btn-neon-amber rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <span class="text-base sm:text-lg leading-none">■</span>
+                    <span class="text-xs sm:text-sm font-black">ثابت</span>
+                    <span class="text-[10px] font-mono opacity-85" dir="ltr">±0.11%</span>
                 </button>
 
-                <button onclick="submitGuess('DOWN')" class="btn-neon-red rounded-2xl py-2 sm:py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                    <span class="text-base sm:text-lg font-black">▼ کاهش</span>
+                <button type="button" id="btnDown" onclick="submitPrediction('DOWN')"
+                    class="btn-neon-red rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <span class="text-base sm:text-lg leading-none">▼</span>
+                    <span class="text-xs sm:text-sm font-black">کاهش</span>
                     <span class="text-[10px] font-mono opacity-85" dir="ltr">&lt; -0.11%</span>
                 </button>
             </div>
 
-            <button type="button" onclick="skipChart()"
-                class="w-full py-1.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-slate-300 hover:text-cyan-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-98 cursor-pointer">
+            <button type="button" id="btnSkip" onclick="skipChart()"
+                class="w-full py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-slate-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed">
                 <span>⏭ رد کردن این چارت (حفظ زنجیره 🔥)</span>
                 <span class="font-mono text-rose-400 font-extrabold" dir="ltr">-2.0s</span>
             </button>
@@ -493,34 +507,50 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- بخش ۳: صفحه پایان بازی و جدول ۱۰ نفر برتر   -->
+    <!-- بخش ۳: صفحه پایان بازی و جدول رده‌بندی     -->
     <!-- ========================================== -->
     <section id="gameOverScreen" class="relative z-10 hidden w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex-col gap-3.5 my-auto overflow-hidden">
         <div class="text-center relative z-10">
-            <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold mb-1">پایان زمان چالش!</span>
-            <div class="text-3xl sm:text-4xl font-mono font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(0,255,136,0.4)]" id="finalScoreText">0</div>
-            <div class="flex items-center justify-center gap-4 mt-2 text-xs text-slate-300">
-                <div>بهترین رکورد شما: <span id="bestScoreText" class="font-mono font-bold text-amber-400">0</span></div>
-                <div>•</div>
-                <div>دقت پیش‌بینی: <span id="accuracyText" class="font-mono font-bold text-cyan-400">0%</span></div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-bold mb-1.5">
+                <span>🏁 پایان چالش ۵۰ ثانیه‌ای</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-white">نتیجه عملکرد تریدری شما</h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center relative z-10">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                <div class="text-[10px] text-slate-400">امتیاز این دست</div>
+                <div id="finalScoreText" class="text-base sm:text-lg font-mono font-black text-emerald-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                <div class="text-[10px] text-slate-400">بهترین رکورد شما</div>
+                <div id="bestScoreText" class="text-base sm:text-lg font-mono font-black text-amber-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                <div class="text-[10px] text-slate-400">دقت پیش‌بینی</div>
+                <div id="accuracyText" class="text-xs sm:text-sm font-mono font-black text-cyan-400 mt-1" dir="ltr">0/0 (0%)</div>
             </div>
         </div>
 
-        <!-- جدول ۱۰ نفر برتر -->
-        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 relative z-10">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-black text-amber-400 flex items-center gap-1.5">🏆 جدول ۱۰ نفر برتر</span>
-                <span id="dbStatusBadge" class="text-[10px] font-mono text-emerald-400">● LIVE</span>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 relative z-10">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-400">🏆 ۱۰ نفر برتر چالش</span>
+                <span id="dbStatusBadge" class="text-[10px] font-mono text-emerald-400">● READY</span>
             </div>
-            <div id="endLeaderboardList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pl-1 text-xs">
-                <div class="text-center text-slate-500 py-4">در حال بارگذاری رتبه‌بندی...</div>
-            </div>
+            <div id="endLeaderboardList" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pl-1 text-xs"></div>
         </div>
 
-        <button onclick="restartGame()"
-            class="relative z-10 w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
-            <span>🔄 بازی مجدد و ارتقای رکورد</span>
-        </button>
+        <div class="flex flex-col sm:flex-row gap-2 relative z-10">
+            <button onclick="openMyHistoryModal()"
+                class="w-full sm:w-auto py-3 px-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                <span>📜</span>
+                <span>سوابق من</span>
+            </button>
+            <button onclick="restartGame()"
+                class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base shadow-[0_0_20px_rgba(0,255,136,0.35)] hover:opacity-95 active:scale-98 transition cursor-pointer flex items-center justify-center gap-2">
+                <span>🔄 بازی مجدد و ارتقای رکورد</span>
+            </button>
+        </div>
     </section>
 
     <!-- مودال نمایش ۱۰ نفر برتر از صفحه شروع -->
@@ -531,6 +561,65 @@
                 <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
             </div>
             <div id="modalLeaderboardList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pl-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- مودال سوابق و رکوردهای قبلی بازیکن (فقط پس از ورود با حساب خود بازیکن) -->
+    <div id="myHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md neon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-3 max-h-[88dvh]">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 shrink-0">
+                <h2 class="text-sm sm:text-base font-black text-cyan-400 flex items-center gap-2">📜 سوابق و رکوردهای شخصی من</h2>
+                <button onclick="closeMyHistoryModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- کارت خلاصه پروفایل و بهترین رکورد -->
+            <div id="myHistorySummary" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shrink-0 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="histPlayerName" class="text-xs sm:text-sm font-black text-white truncate">-</span>
+                            <span id="histRankBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full border bg-cyan-500/15 border-cyan-400/40 text-cyan-300">🔰 معامله‌گر تازه‌کار</span>
+                        </div>
+                        <div id="histPlayerSub" class="text-[11px] text-slate-400 truncate mt-0.5">-</div>
+                    </div>
+                    <div class="text-left shrink-0 bg-amber-500/15 border border-amber-400/40 rounded-xl px-2.5 py-1">
+                        <div class="text-[9px] text-amber-300">بهترین رکورد</div>
+                        <div id="histBestScore" class="text-sm font-mono font-black text-amber-400">0</div>
+                    </div>
+                </div>
+
+                <!-- نشانگر پیشرفت و آمار تجمعی درست / غلط / رد شده -->
+                <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl p-2.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-slate-400 font-bold">نشانگر دقت کل پیش‌بینی‌ها:</span>
+                        <span id="histOverallAccText" class="font-mono font-extrabold text-cyan-300" dir="ltr">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden flex border border-slate-800">
+                        <div id="histBarCorrect" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+                        <div id="histBarWrong" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%;"></div>
+                        <div id="histBarSkipped" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                        <div class="bg-emerald-950/40 border border-emerald-500/25 rounded-lg py-1 px-1">
+                            <div class="text-emerald-400 font-bold">✅ درست</div>
+                            <div id="histTotalCorrect" class="font-mono font-extrabold text-slate-200 mt-0.5" dir="ltr">0 (0%)</div>
+                        </div>
+                        <div class="bg-rose-950/40 border border-rose-500/25 rounded-lg py-1 px-1">
+                            <div class="text-rose-400 font-bold">❌ غلط</div>
+                            <div id="histTotalWrong" class="font-mono font-extrabold text-slate-200 mt-0.5" dir="ltr">0 (0%)</div>
+                        </div>
+                        <div class="bg-amber-950/40 border border-amber-500/25 rounded-lg py-1 px-1">
+                            <div class="text-amber-400 font-bold">⏭ رد شده</div>
+                            <div id="histTotalSkipped" class="font-mono font-extrabold text-slate-200 mt-0.5" dir="ltr">0 (0%)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لیست تمام بازی‌های انجام‌شده -->
+            <div id="myHistoryList" class="flex flex-col gap-1.5 max-h-64 overflow-y-auto pl-1 text-xs">
+                <div class="text-center text-slate-400 py-6">در حال بارگذاری سوابق...</div>
+            </div>
         </div>
     </div>
 
@@ -586,7 +675,7 @@
         // =========================================================================
         // 1. تنظیمات اتصال به گوگل شیت، موتور صداگذاری (Web Audio API) و مودال راهنما
         // =========================================================================
-        const GOOGLE_SHEET_URL = "";
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxBWDNxRnoV2WvVTzZRMnF-eV0UGtt5wbvzUrAvlg-1s8eOg5NuCcy9PQLIipWTwtYd/exec";
         let isSoundMuted = false;
         let audioCtx = null;
 
@@ -1037,6 +1126,7 @@
         let lastWholeSecondTick = 11;
         let totalAnswered = 0;
         let correctAnswered = 0;
+        let skippedCount = 0;
 
         // =========================================================================
         // 4. اعتبارسنجی فرم و ورود به بازی
@@ -1070,13 +1160,66 @@
         }
 
         const inputNameEl = document.getElementById("inputName");
+        const inputDisplayNameEl = document.getElementById("inputDisplayName");
+        const inputTelegramEl = document.getElementById("inputTelegram");
         const inputStudentIdEl = document.getElementById("inputStudentId");
         const nameInlineError = document.getElementById("nameInlineError");
         const idInlineError = document.getElementById("idInlineError");
         const telegramJoinBtnEl = document.getElementById("telegramJoinBtn");
         const startGameBtnEl = document.getElementById("startGameBtn");
+        const lockedProfileNoticeEl = document.getElementById("lockedProfileNotice");
+        let lastCheckedSid = "";
+        let isProfileLocked = false;
+        let lockedProfileData = null;
+
+        function unlockAndClearProfileFields(clearValues = false) {
+            isProfileLocked = false;
+            lockedProfileData = null;
+            [inputNameEl, inputDisplayNameEl, inputTelegramEl].forEach(el => {
+                if (el) {
+                    el.disabled = false;
+                    if (clearValues) el.value = "";
+                }
+            });
+            if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.add("hidden");
+            nameInlineError.classList.add("hidden");
+            inputNameEl.classList.remove("border-rose-500");
+        }
+
+        function lockAndFillProfileFields(profile) {
+            if (!profile) return;
+            isProfileLocked = true;
+            lockedProfileData = {
+                studentId: String(profile.studentId || ""),
+                name: String(profile.name || "").trim(),
+                displayName: String(profile.displayName || profile.name || "").trim(),
+                telegram: String(profile.telegram || "-").trim()
+            };
+
+            // پاک کردن هر مقدار قبلی که کاربر تایپ کرده و جایگزینی قطعی با اطلاعات دیتابیس
+            inputNameEl.value = lockedProfileData.name;
+            inputDisplayNameEl.value = (lockedProfileData.displayName && lockedProfileData.displayName !== lockedProfileData.name)
+                ? lockedProfileData.displayName
+                : "";
+            inputTelegramEl.value = (lockedProfileData.telegram && lockedProfileData.telegram !== "-")
+                ? lockedProfileData.telegram
+                : "";
+
+            [inputNameEl, inputDisplayNameEl, inputTelegramEl].forEach(el => {
+                if (el) el.disabled = true;
+            });
+
+            nameInlineError.classList.add("hidden");
+            inputNameEl.classList.remove("border-rose-500");
+            if (lockedProfileNoticeEl) lockedProfileNoticeEl.classList.remove("hidden");
+        }
 
         function checkNameField() {
+            if (isProfileLocked) {
+                nameInlineError.classList.add("hidden");
+                inputNameEl.classList.remove("border-rose-500");
+                return true;
+            }
             const val = inputNameEl.value;
             if (!val.trim()) {
                 nameInlineError.classList.add("hidden");
@@ -1099,118 +1242,340 @@
             if (inputStudentIdEl.value !== normalized) {
                 inputStudentIdEl.value = normalized;
             }
+            const autofillStatus = document.getElementById("idAutofillStatus");
+
+            if (normalized !== lastCheckedSid && isProfileLocked) {
+                unlockAndClearProfileFields(true);
+            }
+
             if (!normalized) {
                 idInlineError.classList.add("hidden");
+                if (autofillStatus) autofillStatus.classList.add("hidden");
                 inputStudentIdEl.classList.remove("border-rose-500");
+                lastCheckedSid = "";
                 return false;
             }
             const res = validateStudentId(normalized);
             if (!res.valid) {
                 idInlineError.textContent = res.message;
                 idInlineError.classList.remove("hidden");
+                if (autofillStatus) autofillStatus.classList.add("hidden");
                 inputStudentIdEl.classList.add("border-rose-500");
+                lastCheckedSid = "";
                 return false;
             }
             idInlineError.classList.add("hidden");
             inputStudentIdEl.classList.remove("border-rose-500");
+
+            // بررسی فوری دیتابیس هنگام کامل شدن ۹ رقم شماره دانشجویی
+            triggerAutoFillProfile(normalized);
             return true;
         }
 
-        inputNameEl.addEventListener("input", checkNameField);
-        inputNameEl.addEventListener("blur", checkNameField);
-        inputStudentIdEl.addEventListener("input", checkStudentIdField);
-        inputStudentIdEl.addEventListener("blur", checkStudentIdField);
+        async function triggerAutoFillProfile(sid) {
+            if (sid === lastCheckedSid) return;
+            lastCheckedSid = sid;
+            const autofillStatus = document.getElementById("idAutofillStatus");
 
-        function unlockStartButtonUI() {
-            telegramClicked = true;
+            const localProfiles = getLocalProfiles();
+            if (localProfiles[sid]) {
+                lockAndFillProfileFields(localProfiles[sid]);
+                if (autofillStatus) {
+                    autofillStatus.textContent = "✓ پروفایل ثبت‌شده پیدا شد و قفل گردید.";
+                    autofillStatus.classList.remove("hidden");
+                }
+            } else if (autofillStatus) {
+                autofillStatus.textContent = "⏳ در حال بررسی شماره در دیتابیس...";
+                autofillStatus.classList.remove("hidden");
+            }
 
-            const tgText = document.getElementById("telegramBtnText");
-            telegramJoinBtnEl.classList.remove("bg-sky-500/15", "border-sky-400", "text-sky-300");
-            telegramJoinBtnEl.classList.add("bg-emerald-500/15", "border-emerald-400", "text-emerald-300");
-            tgText.textContent = "✅ کانال تلگرام انجمن باز شد";
+            const cloudData = await fetchPlayerProfileAndHistory(sid);
+            // اطمینان از اینکه کاربر در حین دریافت پاسخ شماره را تغییر نداده است
+            if (normalizeDigits(inputStudentIdEl.value).trim() !== sid) return;
 
-            startGameBtnEl.classList.remove("bg-slate-800", "text-slate-400", "border-slate-700", "cursor-not-allowed");
-            startGameBtnEl.classList.add("bg-gradient-to-r", "from-emerald-400", "to-cyan-400", "text-slate-950", "shadow-[0_0_20px_rgba(0,255,136,0.4)]", "cursor-pointer");
-            startGameBtnEl.innerHTML = "<span>🚀 شروع چالش پیش‌بینی</span>";
-            document.getElementById("formError").classList.add("hidden");
+            if (cloudData && cloudData.found && cloudData.profile) {
+                saveLocalProfile(cloudData.profile);
+                if (cloudData.history && cloudData.history.length > 0) {
+                    saveLocalHistoryBatch(sid, cloudData.history);
+                }
+                lockAndFillProfileFields(cloudData.profile);
+                if (autofillStatus) {
+                    autofillStatus.textContent = "✓ پروفایل از دیتابیس بازیابی و قفل شد.";
+                    autofillStatus.classList.remove("hidden");
+                }
+            } else if (!localProfiles[sid]) {
+                unlockAndClearProfileFields(false);
+                if (autofillStatus) {
+                    autofillStatus.textContent = "✓ شماره جدید است؛ می‌توانید اطلاعات خود را وارد کنید.";
+                    autofillStatus.classList.remove("hidden");
+                }
+            }
         }
 
-        telegramJoinBtnEl.addEventListener("click", unlockStartButtonUI);
-        telegramJoinBtnEl.addEventListener("touchstart", unlockStartButtonUI, { passive: true });
-        telegramJoinBtnEl.addEventListener("pointerdown", unlockStartButtonUI);
+        inputNameEl.addEventListener("input", checkNameField);
+        inputStudentIdEl.addEventListener("input", checkStudentIdField);
 
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && telegramClicked) unlockStartButtonUI();
+        telegramJoinBtnEl.addEventListener("click", () => {
+            playSfx("click");
+            telegramClicked = true;
+            document.getElementById("telegramBtnText").textContent = "✓ عضویت در کانال تلگرام تایید شد";
+            telegramJoinBtnEl.classList.remove("border-sky-400", "text-sky-300");
+            telegramJoinBtnEl.classList.add("border-emerald-400", "text-emerald-300", "bg-emerald-500/15");
+
+            startGameBtnEl.classList.remove("bg-slate-800", "text-slate-400", "border-slate-700", "cursor-not-allowed");
+            startGameBtnEl.classList.add("bg-gradient-to-r", "from-emerald-400", "to-cyan-400", "text-slate-950", "shadow-[0_0_25px_rgba(0,255,136,0.4)]", "cursor-pointer");
+            startGameBtnEl.innerHTML = `<span>🚀 ۲. شروع چالش پیش‌بینی بازار</span>`;
         });
 
-        window.addEventListener("focus", () => {
-            if (telegramClicked) unlockStartButtonUI();
-        });
-
-        function attemptStartGame() {
+        startGameBtnEl.addEventListener("click", () => {
             const formError = document.getElementById("formError");
             formError.classList.add("hidden");
 
-            const nameVal = inputNameEl.value.trim().replace(/\s+/g, " ");
-            const displayNameVal = document.getElementById("inputDisplayName").value.trim().replace(/\s+/g, " ");
-            const idCheck = validateStudentId(inputStudentIdEl.value);
-            const tgVal = document.getElementById("inputTelegram").value.trim();
-
-            let hasError = false;
-
-            if (!validatePersianName(nameVal)) {
-                nameInlineError.textContent = "نام و نام خانوادگی معتبر نیست (فقط حروف فارسی، شامل نام و نام خانوادگی).";
-                nameInlineError.classList.remove("hidden");
-                inputNameEl.classList.add("border-rose-500");
-                hasError = true;
-            }
-
-            if (!idCheck.valid) {
-                idInlineError.textContent = idCheck.message;
-                idInlineError.classList.remove("hidden");
-                inputStudentIdEl.classList.add("border-rose-500");
-                hasError = true;
-            }
-
-            if (hasError) {
-                formError.textContent = "لطفاً خطاهای مشخص‌شده در فرم بالا را برطرف کنید.";
-                formError.classList.remove("hidden");
-                return;
-            }
-
             if (!telegramClicked) {
-                formError.textContent = "ابتدا روی دکمه «عضویت در کانال تلگرام انجمن» کلیک کنید.";
+                playSfx("lose");
+                formError.textContent = "لطفاً ابتدا روی دکمه عضویت در کانال تلگرام انجمن کلیک کنید.";
                 formError.classList.remove("hidden");
                 return;
             }
 
-            playerData = {
-                name: nameVal,
-                displayName: displayNameVal || nameVal,
-                studentId: idCheck.value,
-                telegram: tgVal || "-"
-            };
+            const isIdOk = checkStudentIdField();
+            const isNameOk = checkNameField();
 
+            if (!isNameOk || !isIdOk) {
+                playSfx("lose");
+                formError.textContent = "لطفاً نام و نام خانوادگی فارسی و شماره دانشجویی ۹ رقمی خود را صحیح وارد کنید.";
+                formError.classList.remove("hidden");
+                return;
+            }
+
+            const rawSid = normalizeDigits(inputStudentIdEl.value).trim();
+            if (isProfileLocked && lockedProfileData) {
+                playerData = {
+                    name: lockedProfileData.name,
+                    displayName: lockedProfileData.displayName || lockedProfileData.name,
+                    studentId: rawSid,
+                    telegram: lockedProfileData.telegram || "-"
+                };
+            } else {
+                const rawName = inputNameEl.value.trim().replace(/\s+/g, " ");
+                const rawDisplay = inputDisplayNameEl.value.trim().replace(/\s+/g, " ");
+                let rawTg = inputTelegramEl.value.trim();
+                if (rawTg && !rawTg.startsWith("@")) rawTg = "@" + rawTg;
+
+                playerData = {
+                    name: rawName,
+                    displayName: rawDisplay || rawName,
+                    studentId: rawSid,
+                    telegram: rawTg || "-"
+                };
+            }
+
+            // نمایش دکمه «سوابق من» در هدر فقط پس از ورود موفق بازیکن
+            const headerHistBtn = document.getElementById("headerMyHistoryBtn");
+            if (headerHistBtn) {
+                headerHistBtn.classList.remove("hidden");
+                headerHistBtn.classList.add("flex");
+            }
+
+            saveLocalProfile(playerData);
+            playSfx("play");
             startGame();
+        });
+
+        // =========================================================================
+        // 5. موتور گرافیکی رسم چارت کندل‌استیک + حجم معاملات (Canvas Renderer)
+        // =========================================================================
+        function drawCandlestickChart(chartItem, showFuture) {
+            const canvas = document.getElementById("chartCanvas");
+            const wrapper = document.getElementById("canvasWrapper");
+            if (!canvas || !wrapper || !chartItem) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            const width = Math.max(280, Math.floor(rect.width));
+            const height = Math.max(170, Math.floor(rect.height));
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, width, height);
+
+            // پس‌زمینه شطرنجی داخل نمودار
+            ctx.strokeStyle = "rgba(30, 41, 59, 0.35)";
+            ctx.lineWidth = 1;
+            const gridStep = 24;
+            for (let gx = 0; gx < width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, height);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy < height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(width, gy);
+                ctx.stroke();
+            }
+
+            const visibleCandles = showFuture
+                ? [...chartItem.history, ...chartItem.future]
+                : [...chartItem.history];
+            const totalSlots = 40;
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            let maxVol = 0;
+
+            visibleCandles.forEach(c => {
+                if (c.l < minPrice) minPrice = c.l;
+                if (c.h > maxPrice) maxPrice = c.h;
+                if (c.v > maxVol) maxVol = c.v;
+            });
+
+            const lastHistClose = chartItem.history[chartItem.history.length - 1].c;
+            const upperThreshold = lastHistClose * (1 + THRESHOLD_PCT / 100);
+            const lowerThreshold = lastHistClose * (1 - THRESHOLD_PCT / 100);
+
+            minPrice = Math.min(minPrice, lowerThreshold);
+            maxPrice = Math.max(maxPrice, upperThreshold);
+
+            const pricePad = (maxPrice - minPrice) * 0.14 || 1;
+            minPrice -= pricePad;
+            maxPrice += pricePad;
+
+            const padLeft = 10;
+            const padRight = 54;
+            const padTop = 14;
+            const padBottom = 10;
+            const plotW = width - padLeft - padRight;
+            const totalPlotH = height - padTop - padBottom;
+            const priceAreaH = totalPlotH * 0.76;
+            const volAreaTop = padTop + priceAreaH + 6;
+            const volAreaH = totalPlotH * 0.21;
+
+            const priceToY = (p) => padTop + ((maxPrice - p) / (maxPrice - minPrice)) * priceAreaH;
+
+            // خط جداکننده بخش قیمت و حجم
+            ctx.strokeStyle = "rgba(51, 65, 85, 0.5)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, volAreaTop - 3);
+            ctx.lineTo(width - padRight, volAreaTop - 3);
+            ctx.stroke();
+
+            // خط افقی مرز بالا (+0.11%)
+            const yUpper = priceToY(upperThreshold);
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = "rgba(0, 255, 136, 0.55)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, yUpper);
+            ctx.lineTo(width - padRight, yUpper);
+            ctx.stroke();
+            ctx.fillStyle = "#00ff88";
+            ctx.font = "bold 9px 'JetBrains Mono', monospace";
+            ctx.fillText(`+${THRESHOLD_PCT}%`, width - padRight + 4, yUpper + 3);
+
+            // خط افقی قیمت فعلی (0%)
+            const yBase = priceToY(lastHistClose);
+            ctx.strokeStyle = "rgba(0, 229, 255, 0.55)";
+            ctx.beginPath();
+            ctx.moveTo(padLeft, yBase);
+            ctx.lineTo(width - padRight, yBase);
+            ctx.stroke();
+            ctx.fillStyle = "#00e5ff";
+            ctx.fillText(lastHistClose.toFixed(1), width - padRight + 4, yBase + 3);
+
+            // خط افقی مرز پایین (-0.11%)
+            const yLower = priceToY(lowerThreshold);
+            ctx.strokeStyle = "rgba(255, 42, 95, 0.55)";
+            ctx.beginPath();
+            ctx.moveTo(padLeft, yLower);
+            ctx.lineTo(width - padRight, yLower);
+            ctx.stroke();
+            ctx.fillStyle = "#ff2a5f";
+            ctx.fillText(`-${THRESHOLD_PCT}%`, width - padRight + 4, yLower + 3);
+            ctx.restore();
+
+            // خط عمودی تفکیک گذشته و آینده
+            const slotW = plotW / totalSlots;
+            const splitX = padLeft + 20 * slotW;
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+            ctx.beginPath();
+            ctx.moveTo(splitX, padTop);
+            ctx.lineTo(splitX, height - padBottom);
+            ctx.stroke();
+            ctx.restore();
+
+            if (!showFuture) {
+                ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+                ctx.font = "bold 12px 'Vazirmatn', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("؟ ۲۰ کندل آینده ؟", splitX + (plotW / 4), padTop + priceAreaH / 2);
+                ctx.textAlign = "start";
+            }
+
+            // رسم کندل‌ها و میله‌های حجم
+            const bodyW = Math.max(2.5, slotW * 0.62);
+            visibleCandles.forEach((c, idx) => {
+                const isBull = c.c >= c.o;
+                const isFutureCandle = idx >= 20;
+                const color = isBull ? "#00ff88" : "#ff2a5f";
+                const alpha = isFutureCandle ? 0.95 : 0.88;
+
+                const centerX = padLeft + idx * slotW + slotW / 2;
+                const yHigh = priceToY(c.h);
+                const yLow = priceToY(c.l);
+                const yOpen = priceToY(c.o);
+                const yClose = priceToY(c.c);
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 1.2;
+
+                // فتیله کندل
+                ctx.beginPath();
+                ctx.moveTo(centerX, yHigh);
+                ctx.lineTo(centerX, yLow);
+                ctx.stroke();
+
+                // بدنه کندل
+                const topY = Math.min(yOpen, yClose);
+                const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+                ctx.fillRect(centerX - bodyW / 2, topY, bodyW, bodyH);
+
+                // میله حجم معاملات (Volume)
+                const vRatio = maxVol > 0 ? (c.v / maxVol) : 0.2;
+                const barH = Math.max(2, vRatio * volAreaH);
+                ctx.globalAlpha = 0.45;
+                ctx.fillRect(centerX - bodyW / 2, volAreaTop + volAreaH - barH, bodyW, barH);
+                ctx.restore();
+            });
         }
 
-        startGameBtnEl.addEventListener("click", attemptStartGame);
-
         // =========================================================================
-        // 5. شروع و جریان اصلی بازی
+        // 6. منطق جریان بازی، تایمر، امتیازدهی، رد کردن چارت و فیدبک‌ها
         // =========================================================================
         function startGame() {
-            playSfx("click");
+            clearInterval(mainTimerInterval);
+            cancelAnimationFrame(autoNextAnimFrame);
+
             gameDeck = buildDynamicChartDeck();
             currentChartIndex = 0;
             score = 0;
             streak = 0;
             timeLeft = 50.0;
-            lastWholeSecondTick = 11;
             totalAnswered = 0;
             correctAnswered = 0;
-            isAnswered = false;
-            isWaitingForPlay = true;
+            skippedCount = 0;
+            lastWholeSecondTick = 11;
 
             document.body.classList.add("in-game-lock");
             document.getElementById("startScreen").classList.add("hidden");
@@ -1221,457 +1586,343 @@
             gameScreen.classList.remove("hidden");
             gameScreen.classList.add("flex");
 
-            const canvasEl = document.getElementById("chartCanvas");
-            canvasEl.classList.remove("chart-sharp");
-            canvasEl.classList.add("chart-blurred");
-            document.getElementById("readyPlayOverlay").classList.remove("hidden");
-
-            const actionBtns = document.getElementById("actionButtons");
-            actionBtns.classList.remove("hidden");
-            actionBtns.querySelectorAll("button").forEach(b => b.disabled = true);
-
             updateHudUI();
-            loadCurrentChart(true);
+            loadChart(0, true);
+        }
 
-            clearInterval(mainTimerInterval);
-            mainTimerInterval = setInterval(() => {
-                if (!isAnswered && !isWaitingForPlay) {
-                    timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
-                    if (timeLeft <= 10 && timeLeft > 0) {
-                        const secInt = Math.ceil(timeLeft);
-                        if (secInt < lastWholeSecondTick) {
-                            lastWholeSecondTick = secInt;
-                            playSfx("tick");
-                        }
-                    }
-                    updateHudUI();
-                    if (timeLeft <= 0) {
-                        endGame();
-                    }
-                }
-            }, 100);
+        function loadChart(idx, requirePlayOverlay = false) {
+            cancelAnimationFrame(autoNextAnimFrame);
+            if (idx >= gameDeck.length) {
+                gameDeck = buildDynamicChartDeck();
+                currentChartIndex = 0;
+                idx = 0;
+            }
+
+            isAnswered = false;
+            const item = gameDeck[idx];
+
+            document.getElementById("chartNumberDisplay").textContent = (totalAnswered + 1).toString();
+            document.getElementById("assetMysteryBadge").classList.remove("hidden");
+            document.getElementById("assetRevealBadge").classList.add("hidden");
+            document.getElementById("assetRevealBadge").classList.remove("flex");
+            document.getElementById("revealFooter").classList.add("hidden");
+            document.getElementById("revealFooter").classList.remove("flex");
+            document.getElementById("predictionControls").classList.remove("hidden");
+
+            const overlay = document.getElementById("readyPlayOverlay");
+            const canvas = document.getElementById("chartCanvas");
+
+            if (requirePlayOverlay) {
+                isWaitingForPlay = true;
+                overlay.classList.remove("hidden");
+                canvas.classList.add("chart-blurred");
+                canvas.classList.remove("chart-sharp");
+                setPredictionButtonsDisabled(true);
+            } else {
+                isWaitingForPlay = false;
+                overlay.classList.add("hidden");
+                canvas.classList.remove("chart-blurred");
+                canvas.classList.add("chart-sharp");
+                setPredictionButtonsDisabled(false);
+                chartShownAt = performance.now();
+            }
+
+            drawCandlestickChart(item, false);
         }
 
         function beginActualRound() {
             if (!isWaitingForPlay) return;
-            isWaitingForPlay = false;
             playSfx("play");
-
-            const canvasEl = document.getElementById("chartCanvas");
-            canvasEl.classList.remove("chart-blurred");
-            canvasEl.classList.add("chart-sharp");
+            isWaitingForPlay = false;
             document.getElementById("readyPlayOverlay").classList.add("hidden");
-
-            const actionBtns = document.getElementById("actionButtons");
-            actionBtns.querySelectorAll("button").forEach(b => b.disabled = false);
-
+            const canvas = document.getElementById("chartCanvas");
+            canvas.classList.remove("chart-blurred");
+            canvas.classList.add("chart-sharp");
+            setPredictionButtonsDisabled(false);
             chartShownAt = performance.now();
+            startMainTimer();
         }
 
-        function updateHudUI() {
-            document.getElementById("scoreDisplay").textContent = score.toLocaleString("en-US");
-            document.getElementById("streakCount").textContent = streak >= 3 ? `${streak} (x2)` : streak;
+        function startMainTimer() {
+            clearInterval(mainTimerInterval);
+            let lastTick = performance.now();
+            mainTimerInterval = setInterval(() => {
+                if (isWaitingForPlay) {
+                    lastTick = performance.now();
+                    return;
+                }
+                const now = performance.now();
+                const dt = (now - lastTick) / 1000;
+                lastTick = now;
 
-            const streakBadge = document.getElementById("streakBadge");
-            const gameHud = document.getElementById("gameHud");
-            if (streak >= 3) {
-                streakBadge.className = "px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-[11px] font-black text-amber-300 flex items-center gap-1 transition-all";
-                gameHud.classList.add("fever-active");
-            } else {
-                streakBadge.className = "px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-all";
-                gameHud.classList.remove("fever-active");
-            }
+                timeLeft = Math.max(0, timeLeft - dt);
+                updateTimerUI();
 
-            const timerDisplay = document.getElementById("timerDisplay");
-            const timerBar = document.getElementById("timerBar");
-            timerDisplay.textContent = `${timeLeft.toFixed(1)}s`;
-            const pct = Math.min(100, (timeLeft / 50) * 100);
-            timerBar.style.width = `${pct}%`;
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    const whole = Math.ceil(timeLeft);
+                    if (whole < lastWholeSecondTick) {
+                        lastWholeSecondTick = whole;
+                        playSfx("tick");
+                    }
+                }
 
-            if (timeLeft <= 10) {
-                timerDisplay.className = "text-lg sm:text-xl font-mono font-extrabold text-rose-400 leading-none mt-0.5 animate-pulse";
-                timerBar.className = "h-full bg-gradient-to-l from-rose-500 to-amber-500 transition-all duration-100";
-            } else {
-                timerDisplay.className = "text-lg sm:text-xl font-mono font-extrabold text-cyan-400 leading-none mt-0.5";
-                timerBar.className = "h-full bg-gradient-to-l from-cyan-400 to-emerald-400 transition-all duration-100";
-            }
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerUI();
+                    endGame();
+                }
+            }, 80);
         }
 
-        function loadCurrentChart(keepBlurred = false) {
-            cancelAnimationFrame(autoNextAnimFrame);
-            isAnswered = false;
-            chartShownAt = performance.now();
-
-            if (!keepBlurred) {
-                const canvasEl = document.getElementById("chartCanvas");
-                canvasEl.classList.remove("chart-blurred");
-                canvasEl.classList.add("chart-sharp");
-                document.getElementById("readyPlayOverlay").classList.add("hidden");
-            }
-
-            if (currentChartIndex >= gameDeck.length) {
-                gameDeck = buildDynamicChartDeck();
-                currentChartIndex = 0;
-            }
-
-            document.getElementById("chartNumberDisplay").textContent = totalAnswered + 1;
-            document.getElementById("assetMysteryBadge").classList.remove("hidden");
-            document.getElementById("assetRevealBadge").classList.add("hidden");
-            document.getElementById("assetRevealBadge").classList.remove("flex");
-
-            document.getElementById("revealFooter").classList.add("hidden");
-            document.getElementById("revealFooter").classList.remove("flex");
-
-            const actionBtns = document.getElementById("actionButtons");
-            actionBtns.classList.remove("hidden");
-            actionBtns.querySelectorAll("button").forEach(b => b.disabled = keepBlurred);
-
-            const chart = gameDeck[currentChartIndex];
-            drawCandlestickChart(chart.history, null);
+        function setPredictionButtonsDisabled(disabled) {
+            ["btnUp", "btnFlat", "btnDown", "btnSkip"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = disabled;
+            });
         }
 
-        // دکمه رد کردن چارت مبهم: ۲ ثانیه از زمان کم می‌کند اما زنجیره (Streak) حفظ می‌شود
         function skipChart() {
             if (isAnswered || isWaitingForPlay) return;
             playSfx("skip");
-            timeLeft = Math.max(0, +(timeLeft - 2.0).toFixed(1));
-            updateHudUI();
-            spawnFloatingFeedback("⏭ رد شد | -2.0s (زنجیره حفظ شد)", true);
+            skippedCount += 1;
+            timeLeft = Math.max(0, timeLeft - 2.0);
+            updateTimerUI();
+            showFloatingFeedback("-2.0s ⏭ رد شد (زنجیره حفظ شد)", "text-cyan-300");
 
             if (timeLeft <= 0) {
                 endGame();
                 return;
             }
-
-            currentChartIndex++;
-            loadCurrentChart(false);
+            currentChartIndex += 1;
+            loadChart(currentChartIndex, false);
         }
 
-        function submitGuess(guess) {
+        function submitPrediction(userChoice) {
             if (isAnswered || isWaitingForPlay) return;
             isAnswered = true;
-            cancelAnimationFrame(autoNextAnimFrame);
+            setPredictionButtonsDisabled(true);
 
             const reactionSec = (performance.now() - chartShownAt) / 1000;
-            const chart = gameDeck[currentChartIndex];
-            const pct = chart.pctChange;
+            const item = gameDeck[currentChartIndex];
+            const pct = item.pctChange;
 
-            let actual = "FLAT";
-            let actualFa = `ثابت (-${THRESHOLD_PCT}% تا +${THRESHOLD_PCT}%)`;
-            if (pct > THRESHOLD_PCT) {
-                actual = "UP";
-                actualFa = `افزایش (بیشتر از +${THRESHOLD_PCT}%)`;
-            } else if (pct < -THRESHOLD_PCT) {
-                actual = "DOWN";
-                actualFa = `کاهش (کمتر از -${THRESHOLD_PCT}%)`;
-            }
+            let actualDirection = "FLAT";
+            if (pct > THRESHOLD_PCT) actualDirection = "UP";
+            else if (pct < -THRESHOLD_PCT) actualDirection = "DOWN";
 
-            const isCorrect = guess === actual;
-            totalAnswered++;
+            const isCorrect = userChoice === actualDirection;
+            totalAnswered += 1;
 
-            let earnedPoints = 0;
+            let earnedPts = 0;
             let timeDelta = 0;
 
             if (isCorrect) {
-                correctAnswered++;
-                streak++;
-                const speedBonus = reactionSec <= 2 ? 100 : reactionSec <= 4 ? 60 : reactionSec <= 7 ? 30 : 10;
-                const multiplier = streak >= 3 ? 2 : 1;
-                earnedPoints = (100 + speedBonus) * multiplier;
-                score += earnedPoints;
+                correctAnswered += 1;
+                streak += 1;
+
+                let speedBonus = 10;
+                if (reactionSec <= 2.0) speedBonus = 100;
+                else if (reactionSec <= 4.0) speedBonus = 60;
+                else if (reactionSec <= 7.0) speedBonus = 30;
+
+                const isFever = streak >= 3;
+                const multiplier = isFever ? 2 : 1;
+                earnedPts = (100 + speedBonus) * multiplier;
+                score += earnedPts;
                 timeDelta = 4.0;
-                timeLeft = +(timeLeft + timeDelta).toFixed(1);
-                if (timeLeft > 10) lastWholeSecondTick = 11;
-                playSfx(streak >= 3 ? "fever" : "win");
+                timeLeft = Math.min(60.0, timeLeft + timeDelta);
+
+                playSfx(isFever ? "fever" : "win");
+                showFloatingFeedback(`+${earnedPts} PTS  |  +4.0s`, "text-emerald-400");
             } else {
                 streak = 0;
                 timeDelta = -5.0;
-                timeLeft = Math.max(0, +(timeLeft + timeDelta).toFixed(1));
+                timeLeft = Math.max(0, timeLeft + timeDelta);
+
                 playSfx("lose");
+                showFloatingFeedback(`اشتباه!  |  -5.0s`, "text-rose-400");
             }
 
             updateHudUI();
-            drawCandlestickChart(chart.history, chart.future);
+            updateTimerUI();
 
+            // افشای ۲۰ کندل آینده و جزئیات دارایی
+            drawCandlestickChart(item, true);
             document.getElementById("assetMysteryBadge").classList.add("hidden");
             const revealBadge = document.getElementById("assetRevealBadge");
             revealBadge.classList.remove("hidden");
             revealBadge.classList.add("flex");
-            document.getElementById("revealedAssetName").textContent = chart.assetName;
-            document.getElementById("revealedPeriod").textContent = chart.period;
+            document.getElementById("revealedAssetName").textContent = item.assetName;
+            document.getElementById("revealedPeriod").textContent = item.period;
 
-            document.getElementById("actionButtons").classList.add("hidden");
+            // نمایش بنر نتیجه در پایین چارت
+            document.getElementById("predictionControls").classList.add("hidden");
             const footer = document.getElementById("revealFooter");
             footer.classList.remove("hidden");
             footer.classList.add("flex");
 
             const banner = document.getElementById("resultBanner");
-            const icon = document.getElementById("resultIcon");
-            const statusTitle = document.getElementById("resultStatusTitle");
-            const answerLabel = document.getElementById("correctAnswerLabel");
-            const scoreBadge = document.getElementById("earnedScoreBadge");
-            const timeBadge = document.getElementById("earnedTimeBadge");
-
-            answerLabel.textContent = `پاسخ صحیح: ${actualFa}`;
+            const dirLabelMap = { UP: "▲ افزایش", FLAT: "■ ثابت", DOWN: "▼ کاهش" };
+            document.getElementById("correctAnswerLabel").textContent = `روند واقعی: ${dirLabelMap[actualDirection]}`;
 
             if (isCorrect) {
-                banner.className = "rounded-2xl p-2 border bg-emerald-950/60 border-emerald-500/50 flex items-center justify-between gap-2";
-                icon.textContent = "✅";
-                statusTitle.className = "text-xs font-black text-emerald-400 truncate";
-                statusTitle.textContent = streak >= 3 ? "عالی! زنجیره طلایی x2" : "پیش‌بینی کاملاً درست!";
-                scoreBadge.className = "text-xs font-mono font-extrabold text-emerald-400";
-                scoreBadge.textContent = `+${earnedPoints} PTS`;
-                timeBadge.className = "text-[10px] font-mono font-bold text-cyan-400";
-                timeBadge.textContent = "+4.0s";
-                spawnFloatingFeedback(`+${earnedPoints} امتیاز | +4s`, true);
+                banner.className = "rounded-2xl p-2 border border-emerald-500/40 bg-emerald-950/40 flex items-center justify-between gap-2";
+                document.getElementById("resultIcon").textContent = streak >= 3 ? "🔥" : "✅";
+                document.getElementById("resultStatusTitle").textContent = streak >= 3 ? "عالی! تب طلایی x2 فعال است" : "پاسخ درست!";
+                document.getElementById("resultStatusTitle").className = "text-xs font-black text-emerald-400 truncate";
+                document.getElementById("earnedScoreBadge").textContent = `+${earnedPts} PTS`;
+                document.getElementById("earnedScoreBadge").className = "text-xs font-mono font-extrabold text-emerald-400";
+                document.getElementById("earnedTimeBadge").textContent = "+4.0s";
+                document.getElementById("earnedTimeBadge").className = "text-[10px] font-mono font-bold text-cyan-400";
             } else {
-                banner.className = "rounded-2xl p-2 border bg-rose-950/60 border-rose-500/50 flex items-center justify-between gap-2";
-                icon.textContent = "❌";
-                statusTitle.className = "text-xs font-black text-rose-400 truncate";
-                statusTitle.textContent = "پیش‌بینی اشتباه بود!";
-                scoreBadge.className = "text-xs font-mono font-extrabold text-slate-400";
-                scoreBadge.textContent = "0 PTS";
-                timeBadge.className = "text-[10px] font-mono font-bold text-rose-400";
-                timeBadge.textContent = "-5.0s";
-                spawnFloatingFeedback("-5 ثانیه جریمه!", false);
+                banner.className = "rounded-2xl p-2 border border-rose-500/40 bg-rose-950/40 flex items-center justify-between gap-2";
+                document.getElementById("resultIcon").textContent = "❌";
+                document.getElementById("resultStatusTitle").textContent = "پیش‌بینی نادرست!";
+                document.getElementById("resultStatusTitle").className = "text-xs font-black text-rose-400 truncate";
+                document.getElementById("earnedScoreBadge").textContent = "0 PTS";
+                document.getElementById("earnedScoreBadge").className = "text-xs font-mono font-extrabold text-slate-400";
+                document.getElementById("earnedTimeBadge").textContent = "-5.0s";
+                document.getElementById("earnedTimeBadge").className = "text-[10px] font-mono font-bold text-rose-400";
             }
 
             const changeEl = document.getElementById("actualChangeText");
             const sign = pct >= 0 ? "+" : "";
             changeEl.textContent = `${sign}${pct.toFixed(2)}%`;
-            changeEl.className = `text-xs sm:text-sm font-mono font-extrabold ${pct > THRESHOLD_PCT ? "text-emerald-400" : pct < -THRESHOLD_PCT ? "text-rose-400" : "text-amber-400"}`;
+            changeEl.className = `text-xs sm:text-sm font-mono font-extrabold ${
+                pct > THRESHOLD_PCT ? "text-emerald-400" : pct < -THRESHOLD_PCT ? "text-rose-400" : "text-amber-400"
+            }`;
 
             if (timeLeft <= 0) {
-                setTimeout(endGame, 1100);
+                setTimeout(() => endGame(), 900);
                 return;
             }
 
-            startAutoNextTimer(4500);
+            startAutoNextCountdown(4500);
         }
 
-        function spawnFloatingFeedback(text, isWin) {
+        function startAutoNextCountdown(durationMs) {
+            cancelAnimationFrame(autoNextAnimFrame);
+            const start = performance.now();
+            const bar = document.getElementById("autoNextBar");
+            const txt = document.getElementById("autoNextCountdownText");
+
+            function step(now) {
+                const elapsed = now - start;
+                const remain = Math.max(0, durationMs - elapsed);
+                const pct = (remain / durationMs) * 100;
+                if (bar) bar.style.width = `${pct}%`;
+                if (txt) txt.textContent = `${(remain / 1000).toFixed(1)}s`;
+
+                if (remain > 0 && isAnswered) {
+                    autoNextAnimFrame = requestAnimationFrame(step);
+                } else if (remain <= 0 && isAnswered) {
+                    nextChart();
+                }
+            }
+            autoNextAnimFrame = requestAnimationFrame(step);
+        }
+
+        function nextChart() {
+            cancelAnimationFrame(autoNextAnimFrame);
+            if (timeLeft <= 0) {
+                endGame();
+                return;
+            }
+            currentChartIndex += 1;
+            loadChart(currentChartIndex, false);
+        }
+
+        function updateHudUI() {
+            document.getElementById("scoreDisplay").textContent = score.toLocaleString("en-US");
+            document.getElementById("streakCount").textContent = streak.toString();
+
+            const hud = document.getElementById("gameHud");
+            const badge = document.getElementById("streakBadge");
+            if (streak >= 3) {
+                hud.classList.add("fever-active");
+                badge.className = "px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400 text-[11px] font-black text-amber-300 flex items-center gap-1 shadow-[0_0_12px_rgba(255,184,0,0.4)]";
+            } else {
+                hud.classList.remove("fever-active");
+                badge.className = "px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-all";
+            }
+        }
+
+        function updateTimerUI() {
+            const timerDisp = document.getElementById("timerDisplay");
+            const timerBar = document.getElementById("timerBar");
+            timerDisp.textContent = `${timeLeft.toFixed(1)}s`;
+
+            const pct = Math.min(100, (timeLeft / 50.0) * 100);
+            timerBar.style.width = `${pct}%`;
+
+            if (timeLeft <= 10) {
+                timerDisp.className = "text-lg sm:text-xl font-mono font-extrabold text-rose-400 leading-none mt-0.5 animate-pulse";
+                timerBar.className = "h-full bg-rose-500 transition-all duration-100";
+            } else {
+                timerDisp.className = "text-lg sm:text-xl font-mono font-extrabold text-cyan-400 leading-none mt-0.5";
+                timerBar.className = "h-full bg-gradient-to-l from-cyan-400 to-emerald-400 transition-all duration-100";
+            }
+        }
+
+        function showFloatingFeedback(text, colorClass) {
             const container = document.getElementById("feedbackContainer");
+            if (!container) return;
             const el = document.createElement("div");
-            el.className = `floating-feedback px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm shadow-lg border ${
-                isWin
-                    ? "bg-emerald-950/90 border-emerald-400 text-emerald-300 shadow-emerald-500/30"
-                    : "bg-rose-950/90 border-rose-400 text-rose-300 shadow-rose-500/30"
-            }`;
+            el.className = `floating-feedback font-mono font-black text-sm sm:text-base px-3 py-1 rounded-full bg-slate-950/90 border border-slate-700 shadow-xl ${colorClass}`;
             el.textContent = text;
             container.appendChild(el);
             setTimeout(() => el.remove(), 1500);
         }
 
-        function startAutoNextTimer(durationMs) {
-            const start = performance.now();
-            const bar = document.getElementById("autoNextBar");
-            const txt = document.getElementById("autoNextCountdownText");
-
-            function tick(now) {
-                const elapsed = now - start;
-                const rem = Math.max(0, durationMs - elapsed);
-                bar.style.width = `${(rem / durationMs) * 100}%`;
-                txt.textContent = `${(rem / 1000).toFixed(1)}s`;
-                if (rem > 0) {
-                    autoNextAnimFrame = requestAnimationFrame(tick);
-                } else {
-                    nextChart();
-                }
-            }
-            autoNextAnimFrame = requestAnimationFrame(tick);
-        }
-
-        function nextChart() {
-            playSfx("click");
-            cancelAnimationFrame(autoNextAnimFrame);
-            currentChartIndex++;
-            loadCurrentChart(false);
-        }
-
         // =========================================================================
-        // 6. رسم کندل‌استیک‌ها + نمودار Volume + بافت شطرنجی و خطوط ±0.11%
-        // =========================================================================
-        function drawCandlestickChart(history, future) {
-            const canvas = document.getElementById("chartCanvas");
-            const wrapper = document.getElementById("canvasWrapper");
-            const dpr = window.devicePixelRatio || 1;
-            const width = Math.max(280, wrapper.clientWidth || 340);
-            const height = Math.max(160, wrapper.clientHeight || 220);
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            const ctx = canvas.getContext("2d");
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, width, height);
-
-            const allCandles = future ? [...history, ...future] : [...history];
-            const totalSlots = history.length + 20;
-
-            const lastHistCandle = history[history.length - 1];
-            const refPrice = lastHistCandle.c;
-            const upperThresholdPrice = refPrice * (1 + THRESHOLD_PCT / 100);
-            const lowerThresholdPrice = refPrice * (1 - THRESHOLD_PCT / 100);
-
-            let minPrice = lowerThresholdPrice;
-            let maxPrice = upperThresholdPrice;
-            let maxVol = 0;
-
-            allCandles.forEach(c => {
-                if (c.l < minPrice) minPrice = c.l;
-                if (c.h > maxPrice) maxPrice = c.h;
-                if ((c.v || 0) > maxVol) maxVol = c.v || 0;
-            });
-
-            const padPrice = (maxPrice - minPrice) * 0.1 || 1;
-            minPrice -= padPrice;
-            maxPrice += padPrice;
-            const priceRange = maxPrice - minPrice;
-            maxVol = maxVol || 1;
-
-            const padLeft = 8;
-            const padRight = 56;
-            const padTop = 14;
-            const padBottom = 10;
-            const volZoneH = Math.max(26, (height - padTop - padBottom) * 0.22);
-            const gapZoneH = 6;
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom - volZoneH - gapZoneH;
-            const volTopY = padTop + plotH + gapZoneH;
-            const volBottomY = height - padBottom;
-
-            // شبکه شطرنجی (افقی و عمودی) پس‌زمینه چارت
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-            ctx.lineWidth = 1;
-            for (let g = 1; g <= 5; g++) {
-                const gy = padTop + (plotH / 6) * g;
-                ctx.beginPath();
-                ctx.moveTo(padLeft, gy);
-                ctx.lineTo(width - padRight, gy);
-                ctx.stroke();
-            }
-            for (let gx = padLeft + 24; gx < width - padRight; gx += 24) {
-                ctx.beginPath();
-                ctx.moveTo(gx, padTop);
-                ctx.lineTo(gx, volBottomY);
-                ctx.stroke();
-            }
-
-            // خط جداکننده ناحیه قیمت و نمودار حجم (Volume)
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-            ctx.beginPath();
-            ctx.moveTo(padLeft, volTopY - 3);
-            ctx.lineTo(width - 4, volTopY - 3);
-            ctx.stroke();
-
-            ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
-            ctx.font = "bold 9px JetBrains Mono, monospace";
-            ctx.textAlign = "left";
-            ctx.fillText("VOL", padLeft + 2, volTopY + 8);
-
-            const stepX = plotW / totalSlots;
-            const candleW = Math.max(2.5, stepX * 0.62);
-            const priceToY = (p) => padTop + plotH - ((p - minPrice) / priceRange) * plotH;
-
-            // محور عمودی قیمت در سمت راست
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
-            ctx.beginPath();
-            ctx.moveTo(width - padRight, padTop);
-            ctx.lineTo(width - padRight, volBottomY);
-            ctx.stroke();
-
-            ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
-            ctx.font = "600 9px JetBrains Mono, monospace";
-            ctx.textAlign = "left";
-            const yTopPrice = priceToY(maxPrice - padPrice * 0.5);
-            const yBotPrice = priceToY(minPrice + padPrice * 0.5);
-            ctx.fillText((maxPrice - padPrice * 0.5).toFixed(0), width - padRight + 5, yTopPrice + 3);
-            ctx.fillText((minPrice + padPrice * 0.5).toFixed(0), width - padRight + 5, yBotPrice + 3);
-
-            // خط عمودی مرز تصمیم‌گیری (پایان کندل ۲۰ام)
-            const splitX = padLeft + history.length * stepX;
-            ctx.save();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = "rgba(0, 229, 255, 0.4)";
-            ctx.beginPath();
-            ctx.moveTo(splitX, padTop);
-            ctx.lineTo(splitX, volBottomY);
-            ctx.stroke();
-            ctx.restore();
-
-            // سه خط راهنمای افقی (+0.11% سبز، قیمت فعلی آبی، -0.11% قرمز)
-            const guideLevels = [
-                { price: upperThresholdPrice, color: "#00ff88", tag: `+${THRESHOLD_PCT}%`, bg: "rgba(0, 255, 136, 0.16)" },
-                { price: refPrice,            color: "#38bdf8", tag: "0%",    bg: "rgba(56, 189, 248, 0.16)" },
-                { price: lowerThresholdPrice, color: "#ff2a5f", tag: `-${THRESHOLD_PCT}%`, bg: "rgba(255, 42, 95, 0.16)" }
-            ];
-
-            guideLevels.forEach(lvl => {
-                const ly = priceToY(lvl.price);
-                ctx.save();
-                ctx.setLineDash([3, 3]);
-                ctx.strokeStyle = lvl.color;
-                ctx.globalAlpha = 0.7;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(splitX, ly);
-                ctx.lineTo(width - padRight, ly);
-                ctx.stroke();
-                ctx.restore();
-
-                const labelX = width - padRight + 3;
-                ctx.fillStyle = lvl.bg;
-                ctx.fillRect(labelX, ly - 7, padRight - 5, 14);
-                ctx.fillStyle = lvl.color;
-                ctx.font = "bold 9px JetBrains Mono, monospace";
-                ctx.textAlign = "left";
-                ctx.fillText(lvl.price.toFixed(0), labelX + 3, ly + 3);
-            });
-
-            if (!future) {
-                ctx.fillStyle = "rgba(0, 229, 255, 0.65)";
-                ctx.font = "bold 11px Vazirmatn, sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText("؟ ۲۰ کندل آینده", splitX + (width - padRight - splitX) / 2, padTop + plotH * 0.22);
-            }
-
-            // رسم کندل‌ها و میله‌های حجم معاملات
-            allCandles.forEach((c, idx) => {
-                const isFuture = idx >= history.length;
-                const centerX = padLeft + idx * stepX + stepX / 2;
-                const yOpen = priceToY(c.o);
-                const yClose = priceToY(c.c);
-                const yHigh = priceToY(c.h);
-                const yLow = priceToY(c.l);
-                const isBull = c.c >= c.o;
-
-                const color = isBull ? "#00ff88" : "#ff2a5f";
-                ctx.globalAlpha = isFuture ? 1 : 0.92;
-
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.moveTo(centerX, yHigh);
-                ctx.lineTo(centerX, yLow);
-                ctx.stroke();
-
-                const bodyTop = Math.min(yOpen, yClose);
-                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-                ctx.fillStyle = color;
-                ctx.fillRect(centerX - candleW / 2, bodyTop, candleW, bodyH);
-
-                const volRatio = Math.min(1, (c.v || 0) / maxVol);
-                const barH = Math.max(2, volRatio * (volBottomY - volTopY - 2));
-                ctx.globalAlpha = isFuture ? 0.55 : 0.45;
-                ctx.fillStyle = color;
-                ctx.fillRect(centerX - candleW / 2, volBottomY - barH, candleW, barH);
-            });
-            ctx.globalAlpha = 1;
-        }
-
-        // =========================================================================
-        // 7. پایان بازی و همگام‌سازی زنده با Google Sheets (جدول ۱۰ نفر برتر)
+        // 7. پایان بازی، پروفایل کاربری، تاریخچه و همگام‌سازی زنده با Google Sheets
         // =========================================================================
         const LOCAL_LB_KEY = "fmais_chart_master_lb_v2";
+        const LOCAL_PROFILES_KEY = "fmais_chart_master_profiles_v1";
+        const LOCAL_HISTORY_KEY = "fmais_chart_master_history_v1";
+
+        function getLocalProfiles() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY) || "{}"); } catch { return {}; }
+        }
+
+        function saveLocalProfile(profile) {
+            if (!profile || !profile.studentId) return;
+            const all = getLocalProfiles();
+            all[String(profile.studentId)] = {
+                studentId: String(profile.studentId),
+                name: profile.name || "",
+                displayName: profile.displayName || profile.name || "",
+                telegram: profile.telegram || "-"
+            };
+            localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(all));
+        }
+
+        function getLocalHistory(sid) {
+            try {
+                const all = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "{}");
+                return all[String(sid)] || [];
+            } catch { return []; }
+        }
+
+        function appendLocalHistory(sid, gameRecord) {
+            try {
+                const all = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "{}");
+                const key = String(sid);
+                if (!Array.isArray(all[key])) all[key] = [];
+                all[key].unshift(gameRecord);
+                all[key] = all[key].slice(0, 50);
+                localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(all));
+                return all[key];
+            } catch { return [gameRecord]; }
+        }
+
+        function saveLocalHistoryBatch(sid, items) {
+            try {
+                const all = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "{}");
+                all[String(sid)] = items.slice(0, 50);
+                localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(all));
+            } catch {}
+        }
 
         function getLocalLeaderboard() {
             try {
@@ -1713,6 +1964,19 @@
             return null;
         }
 
+        async function fetchPlayerProfileAndHistory(sid) {
+            if (!GOOGLE_SHEET_URL || !sid) return null;
+            try {
+                const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
+                const url = `${GOOGLE_SHEET_URL}${sep}action=player&studentId=${encodeURIComponent(sid)}&t=${Date.now()}`;
+                const res = await fetch(url, { method: "GET", redirect: "follow" });
+                const text = await res.text();
+                return JSON.parse(text);
+            } catch (e) {
+                return null;
+            }
+        }
+
         async function endGame() {
             playSfx("gameover");
             clearInterval(mainTimerInterval);
@@ -1727,9 +1991,20 @@
             endScreen.classList.add("flex");
 
             const accuracy = totalAnswered > 0 ? Math.round((correctAnswered / totalAnswered) * 100) : 0;
+            const wrongAnswered = Math.max(0, totalAnswered - correctAnswered);
             const accuracyLabel = `${correctAnswered}/${totalAnswered} (${accuracy}%)`;
             document.getElementById("finalScoreText").textContent = score.toLocaleString("en-US");
             document.getElementById("accuracyText").textContent = accuracyLabel;
+
+            saveLocalProfile(playerData);
+            appendLocalHistory(playerData.studentId, {
+                score,
+                correct: correctAnswered,
+                wrong: wrongAnswered,
+                skipped: skippedCount,
+                accuracy: accuracyLabel,
+                date: new Date().toLocaleString("fa-IR")
+            });
 
             const localList = saveLocalLeaderboard({
                 name: playerData.name,
@@ -1761,6 +2036,8 @@
                             bestScore: myLocal ? myLocal.bestScore : score,
                             lastScore: score,
                             correctAnswered,
+                            wrongAnswered,
+                            skippedCount,
                             totalAnswered,
                             accuracy: accuracyLabel
                         })
@@ -1822,6 +2099,7 @@
         }
 
         async function openLeaderboardModal() {
+            playSfx("click");
             const modal = document.getElementById("leaderboardModal");
             modal.classList.remove("hidden");
             const modalListEl = document.getElementById("modalLeaderboardList");
@@ -1837,7 +2115,191 @@
         }
 
         function closeLeaderboardModal() {
+            playSfx("click");
             document.getElementById("leaderboardModal").classList.add("hidden");
+        }
+
+        async function openMyHistoryModal() {
+            // فقط در صورتی که بازیکن با حساب خود وارد شده باشد اجازه مشاهده سوابق داده می‌شود
+            if (!playerData || !playerData.studentId || !/^\d{9}$/.test(playerData.studentId)) {
+                return;
+            }
+            playSfx("click");
+            const modal = document.getElementById("myHistoryModal");
+            modal.classList.remove("hidden");
+            await renderPlayerHistoryBySid(playerData.studentId);
+        }
+
+        function closeMyHistoryModal() {
+            playSfx("click");
+            document.getElementById("myHistoryModal").classList.add("hidden");
+        }
+
+        function getAnalystRankBadge(correctPct, totalDecided) {
+            if (totalDecided === 0) {
+                return {
+                    label: "🔰 معامله‌گر تازه‌کار",
+                    cls: "bg-slate-800 border-slate-600 text-slate-300"
+                };
+            }
+            if (correctPct >= 55) {
+                return {
+                    label: "👑 ابر تحلیل‌گر بازار",
+                    cls: "bg-amber-500/20 border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(255,184,0,0.3)]"
+                };
+            }
+            if (correctPct >= 44) {
+                return {
+                    label: "💎 استراتژیست ارشد",
+                    cls: "bg-purple-500/20 border-purple-400 text-purple-300"
+                };
+            }
+            if (correctPct >= 36) {
+                return {
+                    label: "📈 تحلیل‌گر تکنیکال",
+                    cls: "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                };
+            }
+            if (correctPct >= 26) {
+                return {
+                    label: "📊 معامله‌گر فعال",
+                    cls: "bg-cyan-500/20 border-cyan-400 text-cyan-300"
+                };
+            }
+            return {
+                label: "🎯 کارآموز بازار",
+                cls: "bg-slate-800 border-slate-600 text-slate-300"
+            };
+        }
+
+        function parseHistoryItemStats(item) {
+            let correct = Number(item.correct);
+            let wrong = Number(item.wrong);
+            let skipped = Number(item.skipped || 0);
+
+            if (Number.isNaN(correct) || Number.isNaN(wrong)) {
+                const match = String(item.accuracy || "").match(/(\d+)\s*\/\s*(\d+)/);
+                if (match) {
+                    correct = parseInt(match[1], 10);
+                    const total = parseInt(match[2], 10);
+                    wrong = Math.max(0, total - correct);
+                } else {
+                    correct = 0;
+                    wrong = 0;
+                }
+            }
+            return { correct, wrong, skipped };
+        }
+
+        async function renderPlayerHistoryBySid(sid) {
+            const summaryEl = document.getElementById("myHistorySummary");
+            const listEl = document.getElementById("myHistoryList");
+            listEl.innerHTML = `<div class="text-center text-cyan-400 py-6 animate-pulse">⏳ در حال دریافت سوابق بازی از دیتابیس...</div>`;
+
+            let profile = getLocalProfiles()[sid] || null;
+            let history = getLocalHistory(sid);
+            const localLbEntry = getLocalLeaderboard().find(x => String(x.studentId) === sid);
+            let bestScore = localLbEntry ? Number(localLbEntry.bestScore || 0) : 0;
+
+            const cloudData = await fetchPlayerProfileAndHistory(sid);
+            if (cloudData && cloudData.found) {
+                if (cloudData.profile) {
+                    profile = cloudData.profile;
+                    bestScore = Math.max(bestScore, Number(cloudData.profile.bestScore || 0));
+                    saveLocalProfile(profile);
+                }
+                if (Array.isArray(cloudData.history) && cloudData.history.length > 0) {
+                    // ترکیب داده‌های دقیق محلی (شامل تعداد رد شده) با رکوردهای ابری
+                    const localMap = new Map(history.map(h => [String(h.date || ""), h]));
+                    history = cloudData.history.map(ch => {
+                        const localMatch = localMap.get(String(ch.date || ""));
+                        return localMatch ? { ...ch, ...localMatch } : ch;
+                    });
+                    saveLocalHistoryBatch(sid, history);
+                }
+            }
+
+            if (history.length > 0) {
+                const maxInHist = Math.max(...history.map(h => Number(h.score || 0)));
+                bestScore = Math.max(bestScore, maxInHist);
+            }
+
+            if (!profile && history.length === 0) {
+                summaryEl.classList.add("hidden");
+                listEl.innerHTML = `<div class="text-center text-slate-400 py-6">هنوز هیچ بازی‌ای برای شماره دانشجویی <span class="font-mono text-white">${escapeHtml(sid)}</span> ثبت نشده است.</div>`;
+                return;
+            }
+
+            // محاسبه آمار تجمعی درست، غلط و رد شده
+            let sumCorrect = 0;
+            let sumWrong = 0;
+            let sumSkipped = 0;
+            history.forEach(item => {
+                const st = parseHistoryItemStats(item);
+                sumCorrect += st.correct;
+                sumWrong += st.wrong;
+                sumSkipped += st.skipped;
+            });
+
+            const grandTotal = sumCorrect + sumWrong + sumSkipped;
+            const decidedTotal = sumCorrect + sumWrong;
+            const correctPct = grandTotal > 0 ? Math.round((sumCorrect / grandTotal) * 100) : 0;
+            const wrongPct = grandTotal > 0 ? Math.round((sumWrong / grandTotal) * 100) : 0;
+            const skippedPct = grandTotal > 0 ? Math.max(0, 100 - correctPct - wrongPct) : 0;
+            const pureAccuracyPct = decidedTotal > 0 ? Math.round((sumCorrect / decidedTotal) * 100) : 0;
+
+            const rank = getAnalystRankBadge(pureAccuracyPct, decidedTotal);
+
+            summaryEl.classList.remove("hidden");
+            const shownName = (profile && profile.displayName) ? profile.displayName : (profile && profile.name ? profile.name : `دانشجو ${sid}`);
+            const realNameSub = (profile && profile.name && profile.displayName && profile.name !== profile.displayName) ? `${profile.name} • ` : "";
+            document.getElementById("histPlayerName").textContent = shownName;
+            document.getElementById("histPlayerSub").textContent = `${realNameSub}تعداد بازی: ${history.length} دست`;
+            document.getElementById("histBestScore").textContent = bestScore.toLocaleString("en-US");
+
+            const rankEl = document.getElementById("histRankBadge");
+            rankEl.textContent = rank.label;
+            rankEl.className = `text-[10px] font-black px-2 py-0.5 rounded-full border ${rank.cls}`;
+
+            document.getElementById("histOverallAccText").textContent = `دقت خالص: ${pureAccuracyPct}%`;
+            document.getElementById("histBarCorrect").style.width = `${correctPct}%`;
+            document.getElementById("histBarWrong").style.width = `${wrongPct}%`;
+            document.getElementById("histBarSkipped").style.width = `${skippedPct}%`;
+
+            document.getElementById("histTotalCorrect").textContent = `${sumCorrect} (${correctPct}%)`;
+            document.getElementById("histTotalWrong").textContent = `${sumWrong} (${wrongPct}%)`;
+            document.getElementById("histTotalSkipped").textContent = `${sumSkipped} (${skippedPct}%)`;
+
+            listEl.innerHTML = history.map((item, idx) => {
+                const isBest = Number(item.score || 0) === bestScore && bestScore > 0;
+                const st = parseHistoryItemStats(item);
+                const rowTotal = st.correct + st.wrong + st.skipped;
+                const cPct = rowTotal > 0 ? Math.round((st.correct / rowTotal) * 100) : 0;
+                const wPct = rowTotal > 0 ? Math.round((st.wrong / rowTotal) * 100) : 0;
+                const sPct = rowTotal > 0 ? Math.max(0, 100 - cPct - wPct) : 0;
+
+                return `
+                    <div class="flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border ${
+                        isBest ? "bg-amber-500/10 border-amber-400/50" : "bg-slate-900/85 border-slate-800"
+                    }">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono text-[11px] text-slate-400 shrink-0">#${history.length - idx}</span>
+                                <span class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(item.date || "ثبت‌شده")}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${isBest ? '<span class="text-xs" title="بهترین رکورد">👑</span>' : ''}
+                                <span class="font-mono font-extrabold text-emerald-400">${Number(item.score || 0).toLocaleString("en-US")}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 text-[10px] font-mono pt-1 border-t border-slate-800/80" dir="ltr">
+                            <span class="text-emerald-400">✅ ${st.correct} (${cPct}%)</span>
+                            <span class="text-rose-400">❌ ${st.wrong} (${wPct}%)</span>
+                            <span class="text-amber-400">⏭ ${st.skipped} (${sPct}%)</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
         function restartGame() {
