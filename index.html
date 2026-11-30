@@ -2016,6 +2016,7 @@
             const accuracy = totalAnswered > 0 ? Math.round((correctAnswered / totalAnswered) * 100) : 0;
             const wrongAnswered = Math.max(0, totalAnswered - correctAnswered);
             const accuracyLabel = `${correctAnswered}/${totalAnswered} (${accuracy}%)`;
+            const detailedAccuracyPayload = `${accuracyLabel} | skip:${skippedCount}`;
             document.getElementById("finalScoreText").textContent = score.toLocaleString("en-US");
             document.getElementById("accuracyText").textContent = accuracyLabel;
 
@@ -2062,7 +2063,7 @@
                             wrongAnswered,
                             skippedCount,
                             totalAnswered,
-                            accuracy: accuracyLabel
+                            accuracy: detailedAccuracyPayload
                         })
                     });
 
@@ -2198,10 +2199,18 @@
         function parseHistoryItemStats(item) {
             let correct = Number(item.correct);
             let wrong = Number(item.wrong);
-            let skipped = Number(item.skipped || 0);
+            let skipped = (item.skipped !== undefined && item.skipped !== null && item.skipped !== "")
+                ? Number(item.skipped)
+                : NaN;
+
+            const accStr = String(item.accuracy || "");
+            if (Number.isNaN(skipped)) {
+                const skipMatch = accStr.match(/skip\s*:\s*(\d+)/i);
+                skipped = skipMatch ? parseInt(skipMatch[1], 10) : 0;
+            }
 
             if (Number.isNaN(correct) || Number.isNaN(wrong)) {
-                const match = String(item.accuracy || "").match(/(\d+)\s*\/\s*(\d+)/);
+                const match = accStr.match(/(\d+)\s*\/\s*(\d+)/);
                 if (match) {
                     correct = parseInt(match[1], 10);
                     const total = parseInt(match[2], 10);
@@ -2232,11 +2241,29 @@
                     saveLocalProfile(profile);
                 }
                 if (Array.isArray(cloudData.history) && cloudData.history.length > 0) {
-                    // ترکیب داده‌های دقیق محلی (شامل تعداد رد شده) با رکوردهای ابری
-                    const localMap = new Map(history.map(h => [String(h.date || ""), h]));
-                    history = cloudData.history.map(ch => {
-                        const localMatch = localMap.get(String(ch.date || ""));
-                        return localMatch ? { ...ch, ...localMatch } : ch;
+                    // تطبیق دقیق سوابق سرور و حافظه محلی با شاخص معکوس دست بازی تا تعداد رد شده‌ها هرگز صفر نشود
+                    history = cloudData.history.map((ch, idx) => {
+                        const chStats = parseHistoryItemStats(ch);
+                        const reverseLocalIdx = history.length - (cloudData.history.length - idx);
+                        const localCandidate = (reverseLocalIdx >= 0 && reverseLocalIdx < history.length)
+                            ? history[reverseLocalIdx]
+                            : history.find(h => String(h.date || "") === String(ch.date || ""));
+
+                        if (localCandidate) {
+                            const locStats = parseHistoryItemStats(localCandidate);
+                            return {
+                                ...ch,
+                                correct: chStats.correct || locStats.correct,
+                                wrong: chStats.wrong || locStats.wrong,
+                                skipped: Math.max(chStats.skipped || 0, locStats.skipped || 0)
+                            };
+                        }
+                        return {
+                            ...ch,
+                            correct: chStats.correct,
+                            wrong: chStats.wrong,
+                            skipped: chStats.skipped
+                        };
                     });
                     saveLocalHistoryBatch(sid, history);
                 }
